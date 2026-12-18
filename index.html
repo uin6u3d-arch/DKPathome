@@ -1,0 +1,1444 @@
+<!doctype html>
+<html lang="th">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#20372e"><title>Heroes & Traitors · V0.4.13</title>
+<style>
+:root{--ink:#20362e;--muted:#677568;--paper:#f8f7ee;--line:#d2d5c9;--green:#285a45;--red:#a54942;--gold:#98751c;--surface:#fff;--focus:#29694d;--shadow:0 2px 3px #263b3610}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:#edede8;color:var(--ink);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Noto Sans Thai",sans-serif}
+button,input,select{font:inherit} button{border:1px solid #c4cac1;border-radius:8px;padding:10px 15px;background:#fff;color:var(--ink);font-weight:700;cursor:pointer;transition:background .12s,border-color .12s,box-shadow .12s}
+button:hover:not(:disabled){background:#edf3e9;border-color:#719578}button:focus-visible,select:focus-visible{outline:3px solid #d2a743;outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:#f6f6f0;border-color:#c6cdc0}button.danger{background:#f9e6e0;border-color:#daaaa1;color:#8e3934}button.primary{background:var(--green);border-color:var(--green);color:#fff}button.primary:hover:not(:disabled){background:#1c4835}
+header{background:#20372e;color:#fff;padding:14px clamp(16px,3vw,40px);display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:60px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(17px,2.3vw,25px);line-height:1.1;letter-spacing:-.025em;font-weight:850}header span{font-size:11px;color:#b5c8b9;font-weight:650;white-space:nowrap;letter-spacing:.06em}
+main{max-width:1320px;margin:auto;padding:clamp(12px,2.7vw,38px)}.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 23px;box-shadow:var(--shadow)}
+h2{font-size:clamp(20px,2.3vw,28px);line-height:1.25;font-weight:820;letter-spacing:-.035em}h3{font-size:17px;line-height:1.25}small,.muted{color:var(--muted);font-size:12px}.hint{font-size:13px;color:var(--muted)}.topline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#setup{display:grid;gap:22px;margin-top:clamp(8px,2vw,24px)}.intro p{margin-top:5px}.setup-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-top:20px}.setup-controls label{display:grid;gap:5px;font-weight:650}.setup-controls select{min-width:110px;border:1px solid #c2c9be;border-radius:7px;color:var(--ink);padding:10px 12px;background:white}.setup-controls .hint{width:100%;margin-top:4px}
+#draft{padding:24px 26px}.draft-heading{display:flex;align-items:start;justify-content:space-between;gap:18px;margin-bottom:18px}.draft-heading .muted{margin-top:4px}.draft-progress{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.draft-progress .token{background:transparent;color:var(--muted);border:1px solid #b9c2b6;min-width:30px;height:30px}.draft-progress .done,.draft-progress .next{background:var(--pc);color:white;border-color:var(--pc)}.draft-progress .next{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--pc)}
+.draftchoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.class-card{text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:154px;padding:18px 12px;background:white;border:1px solid #c5cbc1;border-radius:10px;gap:7px;overflow:hidden;box-shadow:0 2px 2px #25392d07}.class-card .class-icon{font-size:33px;line-height:1.1}.class-card b{font-size:21px;text-transform:uppercase;letter-spacing:.015em}.class-card .class-stats{font-size:13px;font-weight:700;letter-spacing:.01em}.class-card small{font-weight:500;color:#506052;font-size:12px;line-height:1.4}.class-card .taken{font-size:11px;color:var(--muted);position:absolute;right:9px;top:8px}.class-card.selected{background:#f0f5eb;border:2px solid var(--green);box-shadow:0 0 0 2px #d6e3d3}.class-card.selected:after{content:"✓";position:absolute;right:10px;top:10px;background:var(--green);color:white;width:23px;height:23px;line-height:23px;border-radius:50%}.draft-footer{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;margin-top:22px}.draft-footer button{min-width:235px}.draft-footer small{font-size:12px}
+#game{display:grid;gap:12px}.text-button{border:0;background:transparent!important;border-radius:3px;padding:3px 0;color:var(--green);font-weight:700;font-size:13px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.board-wrap{background:#c4cdb3;border:1px solid #b7c3a8;padding:13px;border-radius:11px;box-shadow:var(--shadow)}
+.board{--rows:3;display:grid;gap:7px;grid-auto-rows:minmax(clamp(90px,calc((100vh - 405px)/var(--rows)),125px),auto);grid-auto-rows:minmax(clamp(90px,calc((100dvh - 405px)/var(--rows)),125px),auto)}.board[data-rows="4"]{--rows:4}.board[data-rows="5"]{--rows:5;grid-auto-rows:minmax(clamp(73px,calc((100vh - 385px)/var(--rows)),100px),auto);grid-auto-rows:minmax(clamp(73px,calc((100dvh - 385px)/var(--rows)),100px),auto)}
+.tile{min-width:0;position:relative;border:1px solid #f3f5e9;padding:7px 4px;background:#a7ba96;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;border-radius:7px;color:#26382d;box-shadow:none;isolation:isolate}
+.tile[data-type=castle],.tile[data-type=shop]{background:#e5dbc2}.tile[data-type=elite]{background:#e4a48b}.tile[data-type=dungeon]{background:#d79a8c}.tile[data-type=boss]{background:#cf8d80}.tile[data-type=treasure]{background:#e5cd88}.tile[data-type=sanctuary]{background:#aed5dc}.tile[data-type=mystery]{background:#bcb0ca}.tile[data-type=empty]{background:#b8c5a5}
+.tile:disabled{opacity:1;cursor:default}.tile.reach{outline:2px solid #faffed;outline-offset:-4px;box-shadow:inset 0 0 0 1px #426848}.tile.reach::after{content:"";position:absolute;right:7px;top:7px;width:6px;height:6px;background:#245b3e;border:1px solid #fff;border-radius:50%}.tile.reach:hover:not(:disabled){background:#eff2dd;border-color:#3e7952;box-shadow:inset 0 0 0 2px #3e7952}.tile.here{outline:3px solid #264c37;outline-offset:-3px}.tile-icon{font-size:clamp(20px,2.2vw,30px);line-height:1.1}.tile-name{font-size:clamp(10px,1.05vw,14px);font-weight:850;line-height:1.1;text-align:center;text-transform:uppercase;overflow-wrap:anywhere}.tile-detail{font-size:10px;line-height:1.15;color:#33483a;text-align:center;font-weight:650}.tokens{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:100%}.token{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:25px;height:25px;padding:0 4px;background:var(--pc,#55705a);color:white;border:1.5px solid #fff;border-radius:999px;font-size:11px;font-weight:850;line-height:1;font-variant-numeric:tabular-nums;box-shadow:0 1px 3px #20362e1c}.turn-title .token{height:30px;min-width:30px;font-size:12px}.board[data-rows="5"] .tile-icon{font-size:21px}.board[data-rows="5"] .token{min-width:21px;height:21px;font-size:10px}
+
+.action-panel{background:#fff;padding:15px 20px}.action-heading{margin-bottom:11px}.action-heading h3{font-size:19px;font-weight:820}.inventory-button{display:flex;align-items:center;gap:7px;border:0;background:#ebf2e9;padding:7px 11px;font-size:12px;color:#255840;border-radius:6px}.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.actions[data-columns="1"]{grid-template-columns:minmax(0,1fr)}
+.actions[data-columns="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.actions[data-columns="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.actions .action-card{min-width:0;min-height:96px;padding:14px 10px;border:1px solid #c6ccc5;border-radius:11px;background:#fff;color:var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;text-align:center;overflow-wrap:anywhere}
+.actions .action-card:hover:not(:disabled){background:#eff4eb;border-color:#91ad94;box-shadow:0 2px 3px #263b3610}
+.action-title{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;font-size:15px;font-weight:820;line-height:1.35}
+.action-description{display:block;font-size:12px;font-weight:500;line-height:1.4;color:#526156;max-width:100%}
+.actions .action-card.danger{background:#fff9f7;border-color:#dac0b8;color:#963e37}
+.actions .action-card.danger:hover:not(:disabled){background:#f9e9e4;border-color:#ca968b}
+.actions .action-card.end-turn{background:#fff2f3;border-color:#dbc7c8;color:var(--ink)}
+.actions .action-card.end-turn:hover:not(:disabled){background:#f9e0e2;border-color:#d59a9e}
+.action-mark{color:#ca2424;font-size:23px;line-height:1;font-weight:850}
+@media(max-width:850px){.actions:not([data-columns="1"]){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.players{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.players[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr));max-width:680px}.players[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}.players[data-count="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}.players[data-count="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}
+.player{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:11px 12px 10px;box-shadow:var(--shadow);min-width:0;position:relative;border-top:3px solid var(--pc)}.player.active{border-color:var(--pc);background:#fff;box-shadow:0 0 0 1px var(--pc),var(--shadow)}.player-head{display:flex;align-items:center;gap:6px;min-width:0}.player-head strong{font-size:13px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;text-transform:uppercase}.player-head .token{min-width:24px;height:24px;font-size:10px}.active-tag{margin-left:auto;color:var(--pc);font-size:9px;font-weight:850;white-space:nowrap}.health-label{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;font-weight:650;line-height:1.35}.health-label .hp{color:var(--muted)}progress{display:block;width:100%;height:7px;appearance:none;border:0;border-radius:3px;overflow:hidden;margin:8px 0 4px;background:#dee5d7;accent-color:#74a65a}progress::-webkit-progress-bar{background:#dee5d7}progress::-webkit-progress-value{background:#70a354;border-radius:3px}progress::-moz-progress-bar{background:#70a354;border-radius:3px}progress.low::-webkit-progress-value{background:#bd6652}progress.low::-moz-progress-bar{background:#bd6652}
+.combat-stats{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:12px;font-weight:750}.score-stats{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:11px;font-weight:650;margin-top:5px}
+.veil{position:fixed;inset:0;background:#20372e;display:none;align-items:center;justify-content:center;padding:16px;z-index:30;color:#f5f7ee;overflow:auto}.veil.show{display:flex}.modal{max-width:615px;width:100%;padding:26px;background:#f8f7ee;border:1px solid #d1d9ca;border-radius:14px;color:var(--ink);box-shadow:0 15px 45px #0004;text-align:center;max-height:92vh;max-height:92dvh;overflow:auto}.modal h2{font-size:24px;line-height:1.3}.modal p{line-height:1.5;color:#57665a;font-size:14px;margin:10px 0}.modal .options{display:grid;gap:8px;margin-top:17px}.modal button{width:100%;min-height:42px;text-align:left}.modal button.primary{text-align:center}.modal input,.modal select{width:100%;padding:9px;background:#fff;border:1px solid #bfc9bb;border-radius:7px;color:var(--ink);margin-bottom:8px}.modal label{display:block;text-align:left;font-size:13px;margin:5px 0}
+.inspect-veil{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#20372eca;padding:16px;z-index:25;overflow:auto;backdrop-filter:blur(6px)}.inspect-modal{width:min(780px,100%);max-height:92vh;max-height:92dvh;overflow:auto;background:var(--paper);border-radius:13px;border:1px solid #c1cbba;box-shadow:0 15px 50px #101e1680}.inspect-header{position:sticky;top:0;background:var(--paper);z-index:2;padding:17px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.inspect-header h2{font-size:21px}#inspect-close{padding:7px 13px;background:white;font-size:13px}.inspect-body{padding:20px 22px}.inspect-body h3{margin:0 0 10px}.inspect-body p{margin:6px 0 10px}.hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 20px}.card{padding:14px 12px;border:1px solid #d1c7a9;border-radius:9px;background:#f2ead5;line-height:1.45;overflow-wrap:anywhere}.card.activeCard{background:#e3edf5;border-color:#bbccd8}.card.counterCard{background:#eee1e7;border-color:#d2b9c6}.card label{font-size:10px;letter-spacing:.05em;font-weight:800;color:#54675c;display:block;margin-bottom:8px}.card b{font-size:16px;display:block;line-height:1.2;margin-bottom:7px}.card .card-desc{font-size:12px}.card .card-status{margin-top:8px;font-weight:750;font-size:12px}.equipment{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 13px}.item{padding:10px;border:1px solid #d2d8cc;border-radius:7px;background:#fff;font-size:12px;overflow-wrap:anywhere}.item b{display:block;margin-bottom:4px;color:#5f7163;font-size:11px}.pill{display:inline-block;border-radius:999px;padding:4px 9px;background:#e6eadf;font-size:12px;margin:2px}.separator{height:1px;background:var(--line);margin:16px 0}.private-info{font-size:13px}.private-info h3{margin-top:12px}#log{font-size:13px;line-height:1.6}#log>div{padding:8px 0;border-bottom:1px solid #e1e4da}
+.summary{width:100%;border-collapse:collapse;font-size:13px;margin-top:18px}.summary th,.summary td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:right}.summary th:first-child,.summary td:first-child{text-align:left}.summary td small{display:block}.winner{font-size:25px;font-weight:850;color:var(--gold);margin:14px 0}.scorebar{height:8px;background:#e4e7de;border-radius:6px;overflow:hidden;margin-top:4px}.scorebar div{height:100%;background:#7d9c79}
+@media(max-width:1000px){main{padding:16px}.players[data-count="5"],.players[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}.board{grid-auto-rows:minmax(85px,auto)}.board[data-rows="5"]{grid-auto-rows:minmax(75px,auto)}}
+@media(max-width:640px){header{min-height:52px;padding:10px 14px}header span{font-size:9px}main{padding:10px}#game{gap:9px}#setup{gap:12px;margin-top:6px}.panel,#draft{padding:14px}.intro p{font-size:13px}.draft-heading{flex-direction:column;gap:10px}.draftchoices{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.class-card{min-height:140px;padding:12px 8px;gap:5px}.class-card .class-icon{font-size:28px}.class-card b{font-size:17px}.class-card .class-stats{font-size:11px}.class-card small{font-size:11px}.turn-banner{padding:11px 12px}.round-info{min-width:75px}.round-info #round{font-size:10px}.turn-title{gap:6px}.turn-title h2{font-size:17px}.turn-title .token{min-width:25px;height:25px;font-size:10px}.turn-latest{font-size:11px;flex-wrap:wrap;gap:1px 8px}.text-button{font-size:11px}.board-wrap{padding:7px}.board{gap:4px;grid-auto-rows:minmax(76px,auto)}.board[data-rows="5"]{grid-auto-rows:minmax(66px,auto)}.tile{gap:2px;padding:5px 2px;border-radius:5px}.tile-name{font-size:9px;line-height:1.1}.tile-icon{font-size:20px}.tile-detail{font-size:9px}.tile.reach::after{right:4px;top:4px;width:5px;height:5px}.token,.board[data-rows="5"] .token{min-width:20px;height:20px;font-size:9px;padding:0 2px}.tokens{gap:1px}.board[data-rows="5"] .tile-icon{font-size:18px}.phase-panel{display:block;padding:10px 13px}.phase-panel #phase{font-size:13px}.tilehelp{text-align:left;max-width:none;font-size:11px;margin-top:3px}.action-panel{padding:12px}.actions{gap:7px}.actions .action-card{min-height:82px;padding:9px 7px}.action-title{font-size:13px}.action-description{font-size:11px}.action-mark{font-size:20px}.action-heading h3{font-size:17px}.inventory-button{font-size:11px}.players,.players[data-count]{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.player{padding:9px}.player-head strong{font-size:12px}.player-head .active-tag{display:none}.inspect-header,.inspect-body{padding:14px}.inspect-header h2{font-size:17px}.hand{grid-template-columns:1fr;gap:7px}.card{padding:10px 13px}.equipment{grid-template-columns:1fr;gap:6px}.modal{padding:18px}.summary{font-size:11px}.summary th,.summary td{padding:7px 3px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Battle: full-screen, private choices followed by a shared Clash reveal. */
+.veil.battle-veil{background:#20372e;align-items:flex-start;padding:clamp(18px,11vh,124px) clamp(12px,4vw,56px) 20px}
+.modal.battle-modal{max-width:1220px;width:100%;max-height:none;overflow:visible;background:transparent;color:var(--ink);border:none;box-shadow:none;padding:0;text-align:left}
+.battle-heading{display:flex;justify-content:space-between;align-items:center;margin:0 0 13px;color:#dae4d8;font-size:12px;font-weight:800;letter-spacing:.075em}
+.battle-duel{display:grid;grid-template-columns:minmax(0,1fr) clamp(38px,8vw,105px) minmax(0,1fr);align-items:stretch;gap:8px}
+.battle-side{display:grid;gap:10px;grid-auto-rows:1fr;min-width:0}
+.battle-versus{display:flex;align-items:center;justify-content:center;color:#fff;font-size:clamp(20px,3.2vw,34px);font-weight:900;letter-spacing:-.035em}
+.battle-fighter{position:relative;min-width:0;background:var(--paper);border:1px solid #d2d6c8;border-radius:10px;min-height:clamp(208px,32vh,320px);padding:clamp(17px,3vw,38px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;box-shadow:0 4px 6px #101c1720}
+.battle-fighter.choosing{box-shadow:inset 0 0 0 3px var(--pc,#4d7958),0 4px 6px #101c1720}
+.battle-side.coop .battle-fighter{min-height:clamp(125px,17vh,158px);padding:15px 23px}
+.battle-fighter-top{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-bottom:10px}
+.battle-icon{font-size:clamp(32px,5vw,53px);line-height:1.1}
+.battle-side.coop .battle-icon{font-size:28px}
+.battle-fighter-token{align-self:start;background:var(--pc,#55705a);color:#fff;font-size:12px;font-weight:850;padding:5px 10px;border-radius:999px}
+.battle-name{font-size:clamp(17px,2.6vw,29px);font-weight:850;line-height:1.2;text-transform:uppercase;overflow-wrap:anywhere}
+.battle-side.coop .battle-name{font-size:clamp(16px,1.7vw,22px)}
+.battle-hp-track{width:min(100%,340px);height:10px;background:#dce4d5;border-radius:3px;overflow:hidden;margin:14px 0 5px}
+.battle-hp-fill{height:100%;background:#78ad44;transition:width .52s cubic-bezier(.22,.68,.33,1),background .2s}
+.battle-hp-fill.low{background:#bb5c50}
+.battle-hp-track.zero{background:#cb3436}
+.battle-fighter.zero .battle-hp{color:#a33f39}
+.battle-hp{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:clamp(13px,1.5vw,17px);font-weight:650;font-variant-numeric:tabular-nums;line-height:1.35}
+.battle-hp-delta{font-size:14px;font-weight:850;color:#a94440}
+.battle-hp-delta.heal{color:#397c46}
+.battle-stats{margin-top:10px;font-size:clamp(12px,1.35vw,16px);font-weight:600}
+.battle-behavior{color:#59695c;font-size:clamp(11px,1.2vw,14px);line-height:1.4;margin-top:3px}
+.battle-fighter.hit{animation:battle-hit .4s ease-out}
+@keyframes battle-hit{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px);background:#f4ddd6}60%{transform:translateX(3px)}}
+.battle-status{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:16px 23px;margin-top:15px;min-height:62px}
+.battle-lines{display:grid;gap:5px;flex:1;font-size:clamp(14px,1.65vw,19px);font-weight:750;line-height:1.5;min-width:0}
+.battle-line{overflow-wrap:anywhere}
+.battle-line.loss{color:#a33f39}.battle-line.recover{color:#377a46}
+.battle-line.reward{color:#285a45;font-weight:850;padding:5px 0}
+.battle-line.reward:last-of-type{padding-bottom:6px}
+.battle-line.reward-note{font-size:.84em;font-weight:650;color:#677568}
+
+.battle-actions{background:#fff;border:1px solid var(--line);border-radius:9px;padding:20px 23px;margin-top:14px}
+.battle-actions h3{font-size:21px;font-weight:850;margin-bottom:12px}
+.battle-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.modal .battle-command{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;min-height:105px;padding:10px 8px;border:1px solid #c8cec4;border-radius:10px;background:#fff;color:var(--ink)}
+.modal .battle-command:hover:not(:disabled){background:#edf3e9;border-color:#64876b;box-shadow:0 0 0 1px #64876b}
+.battle-command-icon{font-size:34px;line-height:1.15}.battle-command-name{font-size:clamp(14px,1.7vw,20px);font-weight:850}
+.battle-command-hint{font-size:11px;font-weight:500;color:#657568}
+.modal button.battle-continue{width:auto;min-width:111px;text-align:center;align-self:center;padding:9px 15px;font-size:13px}
+@media(max-width:640px){
+ .veil.battle-veil{padding:18px 14px;align-items:flex-start}
+ .battle-heading{font-size:10px;margin-bottom:8px}
+ .battle-duel{grid-template-columns:minmax(0,1fr) 25px minmax(0,1fr);gap:4px}
+ .battle-versus{font-size:15px}
+ .battle-fighter,.battle-side.coop .battle-fighter{min-height:175px;padding:12px 10px}
+ .battle-side.coop .battle-fighter{min-height:125px;padding:10px}
+ .battle-side.coop{gap:6px}
+ .battle-fighter-top{margin-bottom:7px}.battle-icon{font-size:29px}
+ .battle-fighter-token{font-size:10px;padding:3px 6px}
+ .battle-name,.battle-side.coop .battle-name{font-size:15px}
+ .battle-hp-track{margin-top:10px;height:8px}.battle-hp{font-size:12px;gap:4px}
+ .battle-hp-delta{font-size:11px}.battle-stats{margin-top:8px;font-size:11px}.battle-behavior{font-size:10px}
+ .battle-status{padding:12px;margin-top:10px;gap:8px;min-height:54px;flex-wrap:wrap}
+ .battle-lines{font-size:13px;flex-basis:70%}
+ .battle-actions{padding:12px;margin-top:10px}.battle-actions h3{font-size:17px;margin-bottom:8px}
+ .battle-options{gap:6px}.modal .battle-command{min-height:84px;padding:8px 4px;gap:3px}
+ .battle-command-icon{font-size:25px}.battle-command-name{font-size:12px}.battle-command-hint{font-size:10px}
+ .modal button.battle-continue{min-width:90px}
+}
+@media(max-height:650px){.veil.battle-veil{align-items:flex-start;padding-top:16px;padding-bottom:16px}.battle-fighter{min-height:180px}.battle-actions{padding-top:12px;padding-bottom:12px}}
+@media(prefers-reduced-motion:reduce){.battle-fighter.hit{animation:none}.battle-hp-fill{transition:none}}
+
+/* Shop: product actions and live equipment comparison, on one full-screen page. */
+.veil.shop-veil{background:#20372e;align-items:flex-start;padding:clamp(18px,8vh,90px) clamp(12px,4vw,56px) 22px}
+.modal.shop-modal{max-width:1220px;width:100%;max-height:none;overflow:visible;background:transparent;color:var(--ink);border:none;box-shadow:none;padding:0;text-align:left}
+.shop-panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:clamp(14px,2vw,25px) clamp(14px,2.5vw,30px);box-shadow:0 3px 5px #101c1720}
+.shop-header,.shop-wallet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.shop-panel h2{font-size:clamp(20px,2.3vw,28px);line-height:1.2;font-weight:850}
+.shop-header .shop-subtitle,.shop-wallet-head .shop-subtitle{font-size:13px;color:#58675a;margin-top:4px}
+
+.shop-actions{background:#fff;margin-top:15px}
+.shop-actions h3{font-size:21px;font-weight:850;margin-bottom:13px}
+.shop-products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.modal .shop-product,.modal .shop-exit{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;min-width:0;min-height:113px;border:1px solid #c7cdc3;border-radius:11px;background:#fff;color:var(--ink);padding:15px 10px;overflow-wrap:anywhere}
+.modal .shop-product:hover:not(:disabled){background:#edf3e9;border-color:#85a989;box-shadow:0 2px 3px #263b3610}
+.shop-product-name{font-size:clamp(14px,1.45vw,19px);font-weight:850;line-height:1.25}
+.shop-product-detail{font-size:13px;font-weight:550;color:#485d4d;line-height:1.35}
+.shop-product-affinity{font-size:11px;font-weight:600;color:#647366;line-height:1.3}
+.shop-price-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+.shop-price{font-size:clamp(15px,1.65vw,20px);font-weight:850;color:var(--gold);white-space:nowrap}
+.shop-stock{font-size:12px;color:#536457;font-weight:550}
+.shop-original-price{text-decoration:line-through;font-size:11px;color:#7d887d;font-weight:500}
+.shop-reason{font-size:11px;color:#a24740;font-weight:750}
+.modal .shop-product:disabled{opacity:.67;background:#f3f3ef;cursor:not-allowed}
+.shop-exit-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.modal .shop-exit{flex-direction:row;min-height:87px;background:#fff2f3;border-color:#dbc7c8;font-size:15px;font-weight:820;gap:7px}
+.modal .shop-exit:hover:not(:disabled){background:#f9e0e2;border-color:#d59a9e}
+.shop-exit-mark{font-size:25px;font-weight:850;color:#cb2424;line-height:1}
+.shop-wallet{margin-top:23px}
+.shop-wallet-label{font-size:12px;font-weight:850;text-align:right;letter-spacing:.03em}
+.shop-wallet-value{font-size:clamp(23px,2.8vw,31px);font-weight:850;color:var(--gold);text-align:right;white-space:nowrap;line-height:1.25;font-variant-numeric:tabular-nums}
+.shop-wallet h3{font-size:16px;font-weight:800;margin:18px 0 8px}
+.shop-equipped,.shop-reserves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.shop-gear-card,.modal .shop-reserve-card{background:#fff;border:1px solid #d0d6ca;border-radius:8px;padding:12px 14px;text-align:left;min-width:0;min-height:75px;display:flex;flex-direction:column;justify-content:center;gap:4px;overflow-wrap:anywhere}
+.modal .shop-reserve-card:hover:not(:disabled){background:#edf3e9;border-color:#85a989}
+.shop-gear-slot{font-size:11px;color:#68786b;font-weight:800}
+.shop-gear-label{font-size:13px;font-weight:650;color:var(--ink);line-height:1.4}
+.shop-sell-price{font-size:12px;font-weight:800;color:#356746}
+.shop-empty{color:var(--muted);font-size:13px}
+.shop-reserve-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.shop-reserve-head .shop-empty{font-size:11px}
+@media(max-width:850px){.shop-products,.shop-exit-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+ .veil.shop-veil{padding:14px 10px 20px}
+ .shop-panel{padding:13px}.shop-actions,.shop-wallet{margin-top:10px}
+ .shop-panel h2{font-size:19px}.shop-actions h3{font-size:17px;margin-bottom:8px}
+ .shop-header .shop-subtitle,.shop-wallet-head .shop-subtitle{font-size:11px}
+ 
+ .shop-products,.shop-exit-row{gap:7px}.shop-exit-row{margin-top:8px}
+ .modal .shop-product{min-height:98px;padding:10px 5px;gap:4px}
+ .shop-product-name{font-size:13px}.shop-product-detail{font-size:11px}.shop-product-affinity,.shop-original-price,.shop-stock,.shop-reason{font-size:10px}.shop-price{font-size:15px}.shop-price-row{gap:4px}
+ .modal .shop-exit{min-height:58px;font-size:13px}.shop-exit-mark{font-size:20px}
+ .shop-wallet-value{font-size:23px}.shop-wallet h3{font-size:14px;margin-top:13px}
+ .shop-equipped,.shop-reserves{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .shop-gear-card,.modal .shop-reserve-card{padding:9px 8px;min-height:62px}
+ .shop-gear-label{font-size:11px}.shop-sell-price{font-size:11px}
+}
+
+/* Compare equipped and offered gear without mutating the character. */
+.equip-compare{margin-top:15px;text-align:left}
+.equip-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:stretch}
+.equip-compare-card{padding:12px;background:#fff;border:1px solid #d1d7cb;border-radius:8px;display:flex;flex-direction:column;gap:5px;min-width:0;overflow-wrap:anywhere}
+.equip-compare-card.new{background:#eef4e9;border-color:#b4c9ac}
+.equip-compare-label{color:#657768;font-size:11px;font-weight:750}
+.equip-compare-name{font-size:15px;font-weight:850;line-height:1.35}
+.equip-compare-stat{font-size:16px;font-weight:850;line-height:1.3;font-variant-numeric:tabular-nums}
+.equip-compare-affinity{color:#5f7163;font-size:11px;line-height:1.4;font-weight:550}
+.equip-compare-affinity.matched{color:#35764a;font-weight:750}
+.equip-total{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;background:#fff;border:1px solid #d2d8cd;border-radius:7px;font-size:12px;font-weight:650}
+.equip-total-values{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:15px;font-weight:850;font-variant-numeric:tabular-nums}
+.equip-delta{font-size:13px;font-weight:850;border-radius:5px;padding:3px 7px;background:#edf0e9;color:#5d6d60}
+.equip-delta.up{background:#e3efde;color:#327343}.equip-delta.down{background:#f7e5e2;color:#a1413c}
+@media(max-width:400px){.equip-compare-card{padding:10px 8px}.equip-compare-label{font-size:10px}.equip-compare-name{font-size:13px}.equip-compare-stat{font-size:14px}.equip-total{padding:9px}.equip-total-values{font-size:13px}}
+
+/* The player holding the device is not necessarily the owner of the current turn. */
+
+.action-heading-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.action-owner{display:inline-flex;align-items:center;border:1px solid #c5d0c3;border-left:4px solid var(--green);border-radius:5px;background:#f1f5ed;padding:5px 9px;font-weight:800;font-size:12px;line-height:1.2;white-space:nowrap}
+.draft-player-heading{display:flex;align-items:center;gap:10px}
+.draft-player-heading .token{min-width:38px;height:38px;font-size:14px}
+.actor-context{display:flex;align-items:center;justify-content:flex-start;gap:12px;background:#f8f7ee;border:1px solid #cdd6c7;border-left:6px solid var(--green);border-radius:9px;padding:12px 16px;margin-bottom:15px;text-align:left;box-shadow:0 2px 5px #20372e12}
+.actor-primary{display:flex;align-items:center;gap:10px;min-width:0}
+.actor-chip{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:50%;font-size:16px;font-weight:850;color:#fff;border:2px solid white;box-shadow:0 1px 3px #20372e26}
+.actor-role{font-size:11px;line-height:1.2;font-weight:800;color:#536659;margin-bottom:2px}
+.actor-name{font-size:clamp(17px,2.2vw,24px);font-weight:870;line-height:1.1;text-transform:uppercase;overflow-wrap:anywhere;letter-spacing:-.025em}
+.modal:not(.battle-modal):not(.shop-modal) .actor-context{padding:10px 11px;margin:-3px -3px 16px}
+.modal:not(.battle-modal):not(.shop-modal) .actor-name{font-size:19px}
+.modal:not(.battle-modal):not(.shop-modal) .actor-chip{width:38px;height:38px;font-size:14px}
+.modal .actor-context+.battle-heading{margin-top:2px}
+.veil.battle-veil{padding-top:clamp(12px,6vh,64px)}
+.veil.shop-veil{padding-top:clamp(12px,5vh,55px)}
+.modal .battle-continue{min-width:130px}
+@media(max-width:640px){
+
+ .action-heading-title{gap:5px}.action-owner{font-size:10px;padding:4px 6px}
+ .actor-context{padding:9px 10px;gap:7px;margin-bottom:9px;border-left-width:4px}
+ .actor-primary{gap:6px}.actor-chip,.modal:not(.battle-modal):not(.shop-modal) .actor-chip{width:34px;height:34px;font-size:12px}
+ .actor-name,.modal:not(.battle-modal):not(.shop-modal) .actor-name{font-size:15px}.actor-role{font-size:10px}
+ .draft-player-heading .token{min-width:29px;height:29px;font-size:11px}
+ .veil.battle-veil,.veil.shop-veil{padding-top:12px}
+ .player.active .active-tag{display:block;font-size:8px}
+ .player.active .player-head{flex-wrap:wrap}
+}
+
+/* Private pre-game onboarding: class summary and staggered card reveal. */
+.modal.intro-modal{max-width:810px;padding:24px 28px;text-align:center}
+.intro-modal .actor-context{margin:0 0 17px}
+.intro-modal .intro-step{color:#627163;font-size:11px;font-weight:800;letter-spacing:.035em;margin-bottom:6px}
+.intro-modal h2{font-size:25px}
+.intro-class-main{display:flex;flex-direction:column;align-items:center;padding:14px 0 10px;gap:6px}
+.intro-class-icon{font-size:64px;line-height:1.15}
+.intro-class-name{font-size:29px;color:var(--ink);font-weight:850;line-height:1.2;text-transform:uppercase}
+.intro-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0}
+.intro-stat{background:white;border:1px solid #d0d8cb;border-radius:9px;padding:12px 8px;display:grid;gap:3px}
+.intro-stat-label{color:#637265;font-size:12px;font-weight:800}
+.intro-stat-value{font-size:26px;line-height:1.2;font-weight:850;color:var(--ink);font-variant-numeric:tabular-nums}
+.intro-passive{background:#e9efe3;border:1px solid #ced9c9;border-radius:8px;text-align:left;padding:12px 15px}
+.intro-passive-label{font-size:11px;color:#607466;font-weight:800;margin-bottom:3px}
+.intro-passive-name{font-size:15px;line-height:1.45;font-weight:700}
+.intro-gear{margin:13px 0 2px;text-align:left}
+.intro-gear h3{font-size:14px;font-weight:800;margin-bottom:8px}
+.intro-gear-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.intro-gear-info{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:6px;margin-top:11px;color:#657468;font-weight:700;font-size:13px}
+.intro-gear-gold{font-size:15px;color:var(--gold);font-weight:850}
+.modal .intro-next{margin-top:19px;text-align:center;font-size:14px;min-height:46px}
+.intro-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 4px;perspective:1100px}
+.intro-card{min-width:0;min-height:235px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:17px 13px;border-radius:12px;border:1px solid #7c9381;box-shadow:0 4px 9px #1b2f2420;overflow-wrap:anywhere;transform-origin:center}
+.intro-card.back{background:#254536;color:#eef4e8;box-shadow:inset 0 0 0 5px #355747,0 4px 9px #1b2f2420;border-color:#66806c}
+.intro-back-icon{display:flex;align-items:center;justify-content:center;width:74px;height:74px;border:1px solid #a8bda7;border-radius:50%;font-size:38px;font-weight:700;margin-bottom:18px;color:#dbe4d4}
+.intro-card-type{font-size:11px;font-weight:850;letter-spacing:.06em;line-height:1.35}
+.intro-card-face{animation:card-flip-in .45s cubic-bezier(.2,.7,.3,1) both;min-height:235px;justify-content:flex-start;gap:8px}
+@keyframes card-flip-in{from{transform:rotateY(-90deg);opacity:.55}to{transform:rotateY(0deg);opacity:1}}
+.intro-card-face.active{background:#e3edf5;border-color:#b1c6d6;color:#263f52}
+.intro-card-face.counter{background:#f0e2e8;border-color:#d8b8c4;color:#593b4a}
+.intro-card-face.mission{background:#f3ead2;border-color:#d4c38c;color:#685322}
+.intro-card-face.legend{background:#f1e4c1;border:2px solid #b18b35;color:#594917}
+.intro-card-symbol{font-size:35px;line-height:1.05;margin:6px 0}
+.intro-card-title{font-size:clamp(16px,2vw,20px);font-weight:850;line-height:1.25;overflow-wrap:anywhere}
+.intro-card-desc{font-size:13px;font-weight:550;line-height:1.5}
+.intro-card-value{margin-top:auto;font-size:12px;font-weight:850;padding-top:8px}
+.intro-private-note{font-size:12px;color:#607264;margin:10px 0 0}
+@media(max-width:640px){
+ .modal.intro-modal{padding:15px 13px}.intro-modal h2{font-size:21px}
+ .intro-class-icon{font-size:49px}.intro-class-name{font-size:24px}.intro-stat-value{font-size:21px}
+ .intro-gear-grid{gap:5px}.intro-gear-grid .shop-gear-card{padding:8px 5px;min-height:63px}
+ .intro-cards{gap:6px;margin-top:14px}
+ .intro-card,.intro-card-face{min-height:195px;padding:10px 5px;gap:5px}
+ .intro-back-icon{width:47px;height:47px;font-size:27px;margin-bottom:8px}
+ .intro-card-type{font-size:9px}.intro-card-symbol{font-size:26px;margin:3px 0}.intro-card-title{font-size:13px}.intro-card-desc{font-size:11px}.intro-card-value{font-size:10px}
+ .modal .intro-next{margin-top:13px}
+}
+@media(prefers-reduced-motion:reduce){.intro-card-face{animation:none}}
+
+/* Escape roulette: the colored sectors stay fixed while the pointer spins. */
+.modal.escape-modal{max-width:850px;padding:24px 28px;text-align:center}
+.escape-modal h2{margin:0 0 5px}
+.escape-subtitle{color:var(--muted);font-size:13px;margin:0}
+.escape-wheel{--fail:30%;position:relative;margin:26px auto 20px;width:min(290px,70vw,43vh);width:min(290px,70vw,43dvh);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 330deg,#f77878 0 var(--fail),#6ab77b var(--fail) 100%);overflow:hidden}
+.escape-wheel-label{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:translate(-50%,-50%);color:#fff;font-size:clamp(13px,2.6vw,17px);line-height:1.27;font-weight:850;text-shadow:0 1px 2px #263b3630;z-index:1}
+.escape-wheel-label span{font-size:.86em}
+.escape-pointer{position:absolute;left:50%;top:50%;width:29px;height:73px;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(0deg);transition:transform 1.65s cubic-bezier(.13,.68,.14,1);z-index:2}
+.escape-pointer:before{content:'';position:absolute;inset:0;background:#20362e;clip-path:polygon(50% 0,100% 87%,93% 97%,50% 100%,7% 97%,0 87%)}
+.escape-hub{position:absolute;left:50%;top:50%;width:29px;height:29px;transform:translate(-50%,-50%);border-radius:50%;background:#20362e;z-index:3}
+.escape-result{background:#f2f2e9;border:1px solid var(--line);border-radius:10px;min-height:73px;padding:13px 16px;display:grid;gap:5px;text-align:center;margin-top:8px}
+.escape-result.success{background:#e9f4e8;border-color:#a3c9a4}
+.escape-result.fail{background:#fff0ef;border-color:#e6b1ac}
+.escape-result-title{font-size:21px;line-height:1.3;font-weight:850}
+.escape-result.success .escape-result-title{color:#287244}.escape-result.fail .escape-result-title{color:#a43e38}
+.escape-result-desc{font-size:14px}
+.escape-hp{width:min(350px,100%);margin:5px auto 0;display:grid;gap:4px}
+.escape-hp progress{width:100%;height:9px;accent-color:#c9544d}
+.escape-hp-text{color:#a43e38;font-weight:800;font-size:15px}
+.modal .escape-next{margin-top:14px;text-align:center;min-height:43px}
+.escape-move-hint{padding:12px 14px;border:1px solid #b2cdb0;background:#eaf4e8;border-radius:8px;font-weight:750;color:#285a45;width:100%}
+@media(max-width:640px){.modal.escape-modal{padding:17px 15px}.escape-wheel{margin:20px auto 15px}.escape-pointer{height:58px;width:24px}.escape-hub{width:24px;height:24px}}
+@media(max-height:700px){.modal.escape-modal{padding:14px 19px}.escape-wheel{margin:15px auto 12px;width:min(275px,70vw,39vh);width:min(275px,70vw,39dvh)}.escape-result{min-height:60px;padding:9px 12px}.modal .escape-next{margin-top:9px}}
+@media(prefers-reduced-motion:reduce){.escape-pointer{transition:none}}
+
+
+/* Mystery Event outcome: only actual changes and the selected player's property. */
+.modal.event-modal{max-width:650px;padding:24px 26px;text-align:center}
+.event-symbol{width:60px;height:60px;display:grid;place-items:center;font-size:33px;margin:5px auto 12px;background:#e9e9db;border:1px solid #d8dac9;border-radius:14px}
+.event-modal h2{margin-bottom:5px}
+.event-description{font-size:14px;color:var(--muted);line-height:1.5;margin:8px 0 18px}
+.event-effects{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;text-align:left}
+.event-effect{min-width:0;display:grid;gap:5px;padding:13px 15px;border:1px solid #d4d9ce;background:#fff;border-radius:10px;overflow-wrap:anywhere}
+.event-effect.positive{background:#edf5e9;border-color:#b5cdb0}.event-effect.negative{background:#fff0ef;border-color:#e4b8b3}
+.event-effect-label{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.045em}
+.event-effect-value{font-weight:850;font-size:23px;line-height:1.15;font-variant-numeric:tabular-nums}
+.event-effect.positive .event-effect-value{color:#276741}.event-effect.negative .event-effect-value{color:#a43e38}
+.event-effect-detail{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.event-treasure{grid-column:1/-1;background:#fff8df;border-color:#e3d3a0}.event-treasure .event-effect-value{font-size:18px;color:#876516}
+.event-nochange{grid-column:1/-1;text-align:center;border:1px solid var(--line);background:#fff;border-radius:9px;padding:14px;font-weight:700;color:var(--muted)}
+.event-aftermath{border:1px solid #dbcfb9;border-radius:9px;background:#f7eee0;color:#765625;text-align:left;padding:12px 14px;margin-top:10px;display:grid;gap:4px;font-size:13px}
+.event-aftermath strong{font-size:15px}
+.modal .event-next{margin-top:17px;text-align:center}
+@media(max-width:640px){.modal.event-modal{padding:17px 15px}.event-symbol{width:49px;height:49px;font-size:27px}.event-effects{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.event-effect{padding:11px}.event-effect-value{font-size:21px}}
+
+
+/* Movement area: round, board, then a compact sticky turn strip. */
+.round-banner{display:flex;align-items:center;justify-content:center;text-align:center;padding:13px 16px;border-radius:8px}
+#round{font-size:clamp(15px,1.65vw,21px);font-weight:850;line-height:1.25;letter-spacing:.015em;font-variant-numeric:tabular-nums}
+.board-wrap{background:#c4cdb3;border-color:#bdc8ae;border-radius:8px;padding:clamp(12px,2.3vw,28px)}
+.board{gap:6px;grid-auto-rows:minmax(clamp(81px,calc((100vh - 435px)/var(--rows)),128px),auto);grid-auto-rows:minmax(clamp(81px,calc((100dvh - 435px)/var(--rows)),128px),auto)}
+.tile{border-radius:5px;background:#9fb68e;gap:3px}
+.tile[data-type=castle],.tile[data-type=shop]{background:#e5dbc8}
+.tile[data-type=mystery]{background:#b6abc7}
+.tile[data-type=elite],.tile[data-type=dungeon]{background:#e49a7c}
+.tile[data-type=boss]{background:#db927c}
+.tile[data-type=sanctuary]{background:#9fced9}
+.tile[data-type=empty]{background:#a7ba96}
+.tile.here{outline:1px solid #e6efdf;outline-offset:-2px}
+.tile.reach{outline:2px solid #faffed;outline-offset:-3px}
+.board .tokens{gap:5px;margin-top:1px;align-items:center;min-height:28px}
+.board .token{min-width:27px;height:27px;font-size:11px;box-shadow:0 1px 3px #20362e1c}
+.board .token.board-inactive{background:#fff;color:#171b17;border-color:#fff}
+.board .token.board-active{background:var(--pc);color:#fff;border:2px solid #fff;box-shadow:0 0 0 1px #20362e35,0 2px 4px #20362e20}
+.board-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 1px -2px;color:#4d604d;font-weight:650;font-size:11px;line-height:1.3}
+.tilehelp{min-width:0;overflow-wrap:anywhere}#seal-status{white-space:nowrap}
+#turn-banner{position:sticky;top:0;z-index:4;padding:9px 15px;border-radius:8px;display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;align-items:center;gap:13px;box-shadow:0 2px 4px #20372e16}
+.turn-title{display:flex;align-items:center;gap:8px;min-width:0}
+.turn-title .token{height:30px;min-width:30px;font-size:12px;border:2px solid #fff}
+#turnTitle{font-size:clamp(13px,1.6vw,18px);font-weight:850;line-height:1.2;white-space:nowrap}
+#phase{font-size:clamp(12px,1.3vw,15px);font-weight:700;min-width:0;overflow-wrap:anywhere;color:var(--ink)}
+#history-open{font-size:12px;white-space:nowrap;justify-self:end}
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:640px){
+ .round-banner{padding:10px 12px}.board-wrap{padding:12px}.board{gap:4px;grid-auto-rows:minmax(75px,auto)}
+ .tile{gap:2px}.board .token{height:23px;min-width:23px;font-size:10px;padding:0 2px}.board .tokens{min-height:22px;gap:3px}
+ .board-meta{font-size:10px;margin-top:7px}
+ #turn-banner{padding:7px 10px;gap:8px}.turn-title{gap:5px}.turn-title .token{height:26px;min-width:26px;font-size:11px}
+ #turnTitle{font-size:13px}#phase{font-size:12px}#history-open{font-size:11px}
+}
+@media(max-width:480px){
+ #turn-banner{grid-template-columns:minmax(0,1fr) max-content;gap:4px 8px}
+ #turn-banner .turn-title{grid-column:1;grid-row:1}#history-open{grid-column:2;grid-row:1}
+ #phase{grid-column:1 / -1;grid-row:2;padding-left:31px;line-height:1.4}
+ .board-wrap{padding:9px}.board-meta{align-items:flex-start;gap:5px}
+}
+
+
+/* Final reveal: familiar mission cards, revealed separately for each hero. */
+.final-missions{margin:19px 0 8px}
+.final-mission-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px;max-width:600px;margin:13px auto 0;perspective:1100px}
+.final-mission-player{display:grid;grid-template-rows:auto 1fr;gap:8px;min-width:0;max-width:450px}
+.final-mission-owner{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:850;color:var(--ink);font-size:14px}
+.final-mission-owner .token{min-width:28px;height:28px;font-size:11px}
+.final-mission-card.intro-card{height:100%;min-height:305px;padding:17px 17px;gap:9px;border-radius:12px}
+.final-mission-card.intro-card-face{animation:none}
+.final-mission-card.intro-card-face.flip-now{animation:card-flip-in .55s cubic-bezier(.18,.74,.25,1) both}
+.final-mission-card .intro-card-title{font-size:clamp(18px,2.3vw,24px)}
+.final-mission-card .intro-card-desc{font-size:14px;line-height:1.55}
+.final-mission-status{align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:7px;border:1px solid #d4c9ae;border-radius:8px;background:#f8f4e7;padding:9px 11px;font-size:13px;font-weight:850;text-align:left}
+.final-mission-status.success{border-color:#bbd2b5;background:#e3f1df;color:#286340}
+.final-mission-status.fail{border-color:#e2c4b8;background:#f5e7e2;color:#95483d}
+.final-mission-status strong{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.final-score-table{overflow:auto}.final-score-table .summary{min-width:620px}
+.final-reveal-next{margin-top:14px;min-width:164px}
+@media(max-width:640px){
+ .final-mission-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+ .final-mission-card.intro-card{min-height:240px;padding:11px 9px;gap:6px}
+ .final-mission-card .intro-card-title{font-size:16px}.final-mission-card .intro-card-desc{font-size:12px}
+ .final-mission-owner{font-size:11px;gap:4px}.final-mission-owner .token{min-width:23px;height:23px;font-size:10px}
+ .final-mission-status{flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:7px 5px;text-align:center}.final-mission-status strong{font-size:14px}
+ .final-score-table .summary{min-width:530px}
+}
+@media(max-width:340px){.final-mission-grid{grid-template-columns:1fr}}
+/* Public winner celebration; no private turn context at the end of the game. */
+.modal.winner-modal{position:relative;isolation:isolate;max-width:700px;padding:30px clamp(19px,5vw,48px) 25px;border:1px solid #dfc47d;border-radius:18px;background:radial-gradient(ellipse at 50% 5%,#fffbe8 0,#f9f5e7 43%,#eeeadb 100%);box-shadow:0 0 65px #e8c36d38,0 24px 70px #0005;overflow:auto;animation:winner-pop .45s cubic-bezier(.18,.8,.28,1.12) both}
+@keyframes winner-pop{from{transform:scale(.86) translateY(10px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.winner-confetti{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.winner-confetti span{position:absolute;height:9px;width:5px;left:var(--x);top:var(--y);border-radius:1px;background:var(--color);transform:rotate(var(--angle));opacity:.55;animation:confetti-drop 1.55s ease-out both;animation-delay:var(--delay)}
+@keyframes confetti-drop{from{transform:translateY(-100px) rotate(0deg);opacity:0}40%{opacity:.73}to{transform:translateY(0) rotate(var(--angle));opacity:.55}}
+.winner-trophy{width:88px;height:88px;margin:3px auto 11px;display:grid;place-items:center;border:2px solid #e2c87d;border-radius:50%;background:radial-gradient(circle,#fff9e2,#f1d999);font-size:51px;box-shadow:0 0 0 7px #f1e3ba80,0 0 0 13px #eddfb337;animation:trophy-arrive .6s .1s cubic-bezier(.23,1.2,.32,1) both}
+@keyframes trophy-arrive{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
+.winner-popup-title{font-size:clamp(31px,6vw,51px);font-weight:950;line-height:1.05;color:#8f6c1c;letter-spacing:-.045em;margin:20px 0 5px}
+.winner-popup-caption{font-size:15px;color:#765d2b;font-weight:750}
+.winner-heroes{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin:23px 0 17px}
+.winner-hero{display:grid;justify-items:center;gap:6px;border:1px solid #dfc98e;border-top:4px solid var(--pc);background:#fffdf4;padding:19px 13px 16px;border-radius:12px;box-shadow:0 3px 5px #795b2220}
+.winner-hero-icon{font-size:38px;line-height:1.15}
+.winner-hero-name{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:850;flex-wrap:wrap;font-size:20px;line-height:1.2}
+.winner-hero-name .token{height:27px;min-width:27px;font-size:12px}
+.winner-hero-score{font-size:33px;line-height:1.2;letter-spacing:-.04em;font-weight:900;font-variant-numeric:tabular-nums;color:#8f6c1c}
+.winner-hero-mission{font-size:13px;color:#765d2b;font-weight:750;overflow-wrap:anywhere}
+.modal .winner-next{width:100%;min-height:45px;text-align:center;margin-top:3px}
+@media(max-width:640px){.modal.winner-modal{padding:22px 16px 18px}.winner-trophy{width:68px;height:68px;font-size:42px}.winner-heroes{margin:17px 0 13px}.winner-hero{padding:13px 10px}.winner-hero-name{font-size:18px}.winner-hero-score{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.final-mission-card.intro-card-face.flip-now,.modal.winner-modal,.winner-trophy,.winner-confetti span{animation:none}}
+
+
+/* PvP protection phase and one-time public unlock announcement. */
+.board-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+#pvp-status{white-space:nowrap;font-weight:800}
+#pvp-status.pvp-closed{color:#53645a}
+#pvp-status.pvp-open{color:#8b4336}
+.actions .action-card.pvp-locked:disabled{opacity:1;background:#eaede8;border-color:#d1d6ce;color:#7a8179;box-shadow:none;cursor:not-allowed}
+.actions .action-card.pvp-locked .action-description{color:#737b72}
+.modal.pvp-unlock-modal{position:relative;max-width:640px;padding:27px clamp(18px,5vw,43px) 25px;border:1px solid #d6b18c;border-radius:15px;background:radial-gradient(ellipse at 50% 20%,#fff1dc 0,#f7f1e3 60%,#efebdf 100%);box-shadow:0 15px 60px #0005;animation:winner-pop .4s cubic-bezier(.18,.8,.28,1.12) both}
+.pvp-unlock-round{font-size:13px;font-weight:850;letter-spacing:.06em;color:#876448}
+.pvp-unlock-emblem{display:grid;place-items:center;width:90px;height:90px;margin:17px auto 18px;border:2px solid #d5a276;border-radius:50%;background:#f0d7b9;box-shadow:0 0 0 7px #e9d3b580,0 0 0 13px #e9d3b538;font-size:46px;animation:trophy-arrive .55s .1s cubic-bezier(.23,1.2,.32,1) both}
+.pvp-unlock-title{color:#934638;font-size:clamp(29px,7vw,43px);font-weight:950;letter-spacing:-.035em;line-height:1.12;margin:5px 0 11px}
+.modal .pvp-unlock-heading{font-size:clamp(16px,3.6vw,20px);line-height:1.4;letter-spacing:0}
+.pvp-unlock-desc{font-size:14px;line-height:1.6;color:#6c6357;margin:8px auto 23px;max-width:410px}
+.modal .pvp-unlock-next{min-height:45px;text-align:center}
+@media(max-width:640px){.board-status{gap:4px 8px}.modal.pvp-unlock-modal{padding:20px 16px 17px}.pvp-unlock-emblem{width:72px;height:72px;font-size:36px;margin:15px auto}}
+@media(prefers-reduced-motion:reduce){.modal.pvp-unlock-modal,.pvp-unlock-emblem{animation:none}}
+
+.score-stats span{white-space:nowrap}.score-stats .monster-vp{display:inline-flex;align-items:center;gap:4px;color:#286340;font-weight:800}.score-stats .monster-vp::before{content:"";width:7px;height:7px;background:#62a460;border-radius:50%;flex:none}
+
+/* Private inventory is the only manual entry for cards and consumables. */
+.inventory-use-skill{width:100%;font-size:13px;line-height:1.3;min-height:38px;margin-top:11px;padding:8px 9px;overflow-wrap:anywhere}
+.inventory-use-note{font-size:11px;line-height:1.4;color:#677568;margin-top:6px}
+.inventory-consumable{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid #d0d7cb;border-radius:10px;padding:13px 15px;margin:0 0 18px;text-align:left}
+.inventory-consumable-info{display:flex;align-items:center;gap:10px;min-width:0}
+.inventory-potion-icon{font-size:27px;line-height:1;width:44px;height:44px;display:grid;place-items:center;background:#edf3e9;border-radius:8px;flex:none}
+.inventory-consumable-info strong{font-size:15px}
+.inventory-potion-meta{font-size:13px;color:var(--muted);font-weight:650}
+.inventory-use-potion{white-space:nowrap;min-height:40px;font-size:13px}
+@media(max-width:480px){.inventory-consumable{padding:10px;gap:8px}.inventory-potion-icon{width:34px;height:34px;font-size:23px}.inventory-consumable-info{gap:6px}.inventory-use-potion{padding:9px 8px;font-size:12px}.inventory-consumable-info strong{font-size:13px}.inventory-potion-meta{font-size:11px}}
+
+
+/* Blind chest draw: three indistinguishable backs, one irreversible pick. */
+.modal.chest-modal{max-width:850px;padding:24px 26px;text-align:center}
+.chest-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:720px;margin:18px auto;perspective:1100px}
+.modal .chest-card{position:relative;min-width:0;width:100%;min-height:255px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:15px 10px;border:1px solid #718b77;border-radius:12px;overflow-wrap:anywhere;backface-visibility:hidden;transform-origin:center;background:#f8f7ee;box-shadow:0 4px 8px #1b302520}
+.modal .chest-card:disabled{opacity:1;cursor:default}
+.modal .chest-card.chest-back{background:#254536;color:#f1f3e7;box-shadow:inset 0 0 0 5px #355747,0 4px 8px #1b302520}
+.modal .chest-card.chest-back:not(:disabled):hover{transform:translateY(-4px);background:#2e5842;border-color:#d6e6cf;box-shadow:inset 0 0 0 5px #406c50,0 6px 13px #20362e38}
+.modal .chest-card.chest-picked{outline:3px solid #c89335;outline-offset:2px}
+.chest-card-symbol{width:65px;height:65px;display:grid;place-items:center;font-size:34px;line-height:1;border-radius:50%}
+.chest-back .chest-card-symbol{border:1px solid #a0b6a2;color:#e5d7aa;background:#315542;margin-bottom:7px}
+.chest-card-type{font-size:11px;font-weight:850;letter-spacing:.055em}
+.chest-card-number{font-size:12px;font-weight:650;color:#c4d5c4}
+.modal .chest-card.chest-face{justify-content:flex-start;color:#334b39;background:#eaf1e6;border-color:#a9bda3}
+.modal .chest-card.chest-face.rare{background:#e5eef7;color:#28475c;border-color:#a9c0d1}
+.modal .chest-card.chest-face.legendary{background:#f5ead0;color:#775d24;border-color:#d3b76e}
+.modal .chest-card.chest-face.chosen{border:3px solid #b58a2d;box-shadow:0 0 0 2px #fff6da,0 5px 13px #946e2b25}
+.chest-face .chest-card-symbol{height:45px;width:45px;font-size:31px;margin:3px 0}
+.chest-card-name{font-size:clamp(16px,2.15vw,22px);line-height:1.2;font-weight:850}
+.chest-card-vp{font-size:21px;font-weight:900;font-variant-numeric:tabular-nums}
+.chest-card-set{font-size:12px;font-weight:700}
+.chest-card-result{margin-top:auto;padding:7px 8px;border-radius:6px;align-self:stretch;font-size:12px;font-weight:800;background:#fff9;color:#56645b}
+.chosen .chest-card-result{background:#e0efdd;color:#286340}
+.unchosen .chest-card-result{color:#736d60}
+.chest-flip,.chest-return{animation:card-flip-in .31s ease-out both}
+.chest-fold{animation:chest-fold-away .30s ease-in both}
+@keyframes chest-fold-away{from{transform:rotateY(0);opacity:1}to{transform:rotateY(90deg);opacity:.4}}
+.chest-status{min-height:45px;display:flex;align-items:center;justify-content:center;padding:9px 13px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:750;font-size:14px;overflow-wrap:anywhere}
+.chest-status.chest-reward{background:#e9f3e5;border-color:#b3cdb0;color:#286340}
+.modal .chest-next{margin-top:13px;text-align:center;min-height:44px}
+@media(max-width:640px){.modal.chest-modal{padding:16px 12px}.chest-cards{gap:6px;margin:13px auto}.modal .chest-card{min-height:201px;padding:9px 5px;gap:5px}.chest-card-symbol{width:40px;height:40px;font-size:23px}.chest-face .chest-card-symbol{width:34px;height:34px;font-size:23px}.chest-card-type{font-size:9px}.chest-card-name{font-size:13px}.chest-card-vp{font-size:16px}.chest-card-set,.chest-card-number,.chest-card-result{font-size:10px}.chest-status{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.chest-flip,.chest-return,.chest-fold{animation:none}}
+
+
+.chest-cards[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr));max-width:485px}
+.chest-cards[data-count="1"]{grid-template-columns:minmax(0,1fr);max-width:235px}
+.actions .action-card.chest-locked:disabled{opacity:1;background:#eaede8;border-color:#d1d6ce;color:#7a8179;cursor:not-allowed}
+.actions .action-card.chest-locked .action-description{color:#737b72}
+@media(max-width:640px){.chest-cards[data-count="2"]{max-width:330px}.chest-cards[data-count="1"]{max-width:185px}}
+
+/* Mobile web · safe areas, touch targets, and scrollable private screens. */
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,select,input{touch-action:manipulation}
+button{-webkit-tap-highlight-color:#285a4526}
+@media(max-width:760px), (pointer:coarse) and (max-height:600px){
+ body.overlay-open{overflow:hidden;overscroll-behavior:none}
+ header{padding:calc(12px + var(--safe-top)) calc(12px + var(--safe-right)) 12px calc(12px + var(--safe-left));gap:8px;min-height:52px}
+ header h1{min-width:0;font-size:clamp(15px,4vw,22px);overflow-wrap:anywhere}
+ header span{font-size:9px;white-space:normal;text-align:right;flex:none;max-width:110px}
+ main{padding:10px calc(10px + var(--safe-right)) calc(18px + var(--safe-bottom)) calc(10px + var(--safe-left))}
+ #game{gap:9px;scroll-margin-top:calc(var(--safe-top) + 8px)}
+ #game>*,#setup>*,#result{min-width:0}
+ #setup{gap:12px;margin-top:4px}
+ .panel,#draft{padding:12px;overflow-wrap:anywhere}
+ .draft-heading{gap:10px}
+ .draftchoices{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .class-card{min-height:145px;padding:12px 7px}
+ .class-card b{font-size:17px}.class-card small,.class-card .class-stats{font-size:12px}
+ .draft-footer button{min-width:0;width:100%;max-width:360px}
+ button:not(.tile),.modal button,#inspect-close{min-height:44px}
+ input,select,textarea,.modal input,.modal select{font-size:16px}
+ .round-banner{padding:9px 10px}
+ .board-wrap{padding:8px}
+ .board,.board[data-rows="5"]{gap:4px;grid-auto-rows:minmax(83px,auto)}
+ .tile{padding:6px 2px;gap:2px;min-height:44px}
+ .tile-name{font-size:11px;line-height:1.18}
+ .tile-detail{font-size:10px;overflow-wrap:anywhere}
+ .tile-icon{font-size:22px}
+ .board .token{height:24px;min-width:24px;font-size:10px;padding:0 2px}
+ .board .tokens{gap:2px;min-height:24px}
+ .board-meta{flex-wrap:wrap;gap:5px;margin:8px 1px 0;font-size:11px}
+ .board-status{justify-content:flex-start;gap:4px 10px;flex-wrap:wrap}
+ #turn-banner{top:var(--safe-top);padding:5px 10px;gap:3px 8px;grid-template-columns:minmax(0,1fr) max-content}
+ #turn-banner .turn-title{grid-column:1;grid-row:1}
+ #turnTitle{white-space:normal;font-size:14px;overflow-wrap:anywhere}
+ #history-open{grid-column:2;grid-row:1;padding:0 6px;font-size:12px}
+ #phase{grid-column:1/-1;grid-row:2;padding:0 0 5px 32px;font-size:13px}
+ .action-panel{padding:11px}
+ .action-heading{gap:6px;flex-wrap:wrap;margin-bottom:8px}
+ .action-heading-title{gap:5px;flex:1 1 140px}
+ .inventory-button{font-size:12px;padding:8px}
+ .actions:not([data-columns="1"]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .actions .action-card{min-height:76px;padding:10px 7px}
+ .actions .action-card.end-turn:last-child:nth-child(odd){grid-column:1/-1}
+ .action-title{font-size:14px}.action-description{font-size:12px}
+ .players[data-count="2"]{width:100%;max-width:none;gap:8px}
+ .player{padding:9px;min-width:0}
+ .player-head strong{font-size:12px}
+ .score-stats{gap:3px 7px;font-size:11px}
+ .health-label{flex-wrap:wrap}
+ /* Flex auto margins center short dialogs but allow long screens to scroll from their top. */
+ .veil,.veil.battle-veil,.veil.shop-veil,.inspect-veil{
+   padding:calc(12px + var(--safe-top)) calc(10px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(10px + var(--safe-left));
+   flex-direction:column;justify-content:flex-start;align-items:center;overflow-x:hidden;overflow-y:auto;
+   overscroll-behavior:contain;-webkit-overflow-scrolling:touch
+ }
+ .modal,.modal.battle-modal,.modal.shop-modal{flex:0 0 auto;margin:auto 0;max-height:none;min-width:0;width:100%;overflow:visible}
+ .modal:not(.battle-modal):not(.shop-modal){padding:16px 13px}
+ .modal h2{font-size:21px;overflow-wrap:anywhere}
+ .modal p,.modal button{overflow-wrap:anywhere;white-space:normal}
+ .modal .options{gap:9px}
+ .modal .actor-context{min-width:0}
+ .actor-name{overflow-wrap:anywhere}
+ .inspect-modal{flex:0 0 auto;width:100%;max-width:780px;margin:auto 0;max-height:calc(100vh - 28px - var(--safe-top) - var(--safe-bottom));max-height:calc(100dvh - 28px - var(--safe-top) - var(--safe-bottom));overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ .inspect-header{padding:10px 12px}
+ .inspect-header>div:first-child{min-width:0;overflow-wrap:anywhere}
+ .inspect-body{padding:13px}
+ .hand{grid-template-columns:minmax(0,1fr)}
+ .equipment,.shop-equipped,.shop-reserves{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .item,.shop-gear-card{font-size:12px;min-width:0}
+ .inventory-use-skill,.inventory-use-potion{min-height:44px}
+ .inventory-consumable{flex-wrap:wrap}
+ .inventory-use-potion{margin-left:auto}
+ .battle-duel{grid-template-columns:minmax(0,1fr) 25px minmax(0,1fr);gap:4px}
+ .battle-fighter,.battle-side.coop .battle-fighter{min-height:162px;padding:12px 9px}
+ .battle-fighter-top{gap:4px}
+ .battle-name,.battle-side.coop .battle-name{font-size:16px}
+ .battle-stats,.battle-hp{font-size:12px}
+ .battle-behavior{font-size:11px}
+ .battle-status{padding:12px;flex-wrap:wrap;gap:8px}
+ .battle-lines{font-size:14px;flex-basis:100%}
+ .battle-options{gap:6px}
+ .battle-command-name{font-size:13px;overflow-wrap:anywhere}
+ .modal button.battle-continue{width:100%;min-height:44px}
+ .shop-panel{padding:12px}
+ .shop-actions,.shop-wallet{margin-top:10px}
+ .shop-products,.shop-exit-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .modal .shop-product{min-height:98px}
+ .modal .shop-exit{min-height:55px}
+ .shop-gear-label{font-size:12px}
+ .intro-cards{gap:8px}
+ .intro-card-desc{font-size:12px;overflow-wrap:anywhere}
+ .intro-card-type{font-size:10px}
+ .intro-card-title{font-size:14px}
+ .intro-card-value{font-size:11px}
+ .intro-gear-grid{gap:5px}
+ .chest-cards{gap:6px}
+ .modal .chest-card{padding:10px 5px;min-height:185px}
+ .chest-card-name{font-size:13px}
+ .final-mission-grid{gap:8px}
+ .final-mission-status{flex-wrap:wrap}
+ .final-score-table{max-width:100%;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+ .final-reveal-next{width:100%;min-height:44px}
+}
+@media(max-width:420px){
+ .intro-cards{grid-template-columns:minmax(0,1fr);gap:8px}
+ .intro-cards .intro-card{min-height:100px;padding:11px 12px;display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;justify-items:start;gap:3px 10px;text-align:left}
+ .intro-cards .intro-card.back{grid-template-columns:42px minmax(0,1fr)}
+ .intro-cards .intro-back-icon{width:40px;height:40px;margin:0;font-size:23px}
+ .intro-cards .intro-card-face .intro-card-symbol{grid-column:1;grid-row:1/5;margin:0;justify-self:center}
+ .intro-cards .intro-card-face :is(.intro-card-type,.intro-card-title,.intro-card-desc,.intro-card-value){grid-column:2;margin:0;padding:0}
+ .intro-cards .intro-card-title{font-size:15px}
+ .intro-cards .intro-card-desc{font-size:13px}
+ .intro-cards .intro-card-value{font-size:11px}
+ .intro-gear-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .board .token{height:22px;min-width:22px;font-size:10px}
+ .battle-fighter-token{padding:3px 5px}
+}
+@media(max-width:359px){
+ .board-wrap{padding:5px}.board{gap:3px}
+ .tile-name{font-size:10px}.tile-detail{font-size:9px}
+ .tile-icon{font-size:20px}
+ .class-card b{font-size:15px}
+ .class-card small,.class-card .class-stats{font-size:11px}
+ .modal:not(.battle-modal):not(.shop-modal){padding:13px 10px}
+ .modal .chest-card{min-height:180px}
+ .chest-card-name{font-size:12px}
+ .chest-card-type,.chest-card-result{font-size:9px}
+ .final-mission-grid{grid-template-columns:minmax(0,1fr)}
+ .final-mission-card.intro-card{min-height:200px}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:600px){
+ .draftchoices{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .board{grid-auto-rows:minmax(80px,auto)}
+ .intro-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .modal.battle-modal,.modal.shop-modal{margin:0}
+}
+
+</style></head>
+<body>
+
+<header><h1>HEROES &amp; TRAITORS</h1><span>LOCAL PLAYTEST · V0.4.13</span></header>
+<main>
+<section id="setup">
+  <div class="panel intro"><h2>ออกผจญภัย</h2><p>เล่น 2 คนบนเครื่องเดียว · 12 รอบ · ไม่จำกัดเวลาตัดสินใจ · PvP เปิดใน Round 3</p>
+  <div class="setup-controls" id="setup-controls"><button id="start" class="primary">เริ่มเลือกอาชีพ</button><p class="hint">สะสม Victory Points หรือทำ Legendary Mission ให้สำเร็จ</p></div></div>
+  <div class="panel" id="draft" hidden><div class="draft-heading"><div><div class="draft-player-heading"><span class="token" id="draft-player-token"></span><h2 id="draft-title"></h2></div><p class="muted">ลำดับการเดินจะย้อนจากลำดับเลือกอาชีพ</p></div><div class="draft-progress" id="draft-progress"></div></div><div class="draftchoices" id="draftchoices"></div><div class="draft-footer"><button id="draftconfirm" class="primary" disabled>ยืนยันและไปต่อ →</button><small id="draft-hint">เลือกอาชีพที่ต้องการ</small></div></div>
+</section>
+<section id="game" hidden>
+  <div class="panel round-banner" aria-live="polite"><div id="round"></div></div>
+  <div class="board-wrap">
+    <div class="board" id="board"></div>
+    <div class="board-meta"><div class="tilehelp" id="tilehelp"></div><div class="board-status"><span id="pvp-status"></span><span id="seal-status"></span></div></div>
+  </div>
+  <div class="panel turn-banner" id="turn-banner">
+    <div class="turn-title"><span class="token" id="turn-token"></span><h2 id="turnTitle"></h2></div>
+    <div id="phase"></div>
+    <button id="history-open" class="text-button">ดูประวัติ</button>
+    <span id="latest" class="visually-hidden" aria-live="polite"></span>
+  </div>
+  <div class="panel action-panel"><div class="topline action-heading"><div class="action-heading-title"><h3>ACTION</h3><span id="action-owner" class="action-owner"></span></div><button id="inventory-open" class="inventory-button">▣ &nbsp; INVENTORY <span aria-hidden="true">↗</span></button></div><div id="actions" class="actions"></div></div>
+  <div class="players" id="players"></div>
+</section>
+<section id="result" class="panel" hidden></section>
+</main>
+<div id="inspect" class="inspect-veil" role="dialog" aria-modal="true" aria-labelledby="inspect-title" hidden><div class="inspect-modal"><div class="inspect-header"><div><h2 id="inspect-title"></h2><span id="inspect-subtitle" class="muted"></span></div><div class="topline"><button id="inspect-close">ปิด ✕</button></div></div><div class="inspect-body"><div id="private" class="private-info" hidden></div><div id="log" hidden></div></div></div></div>
+<div id="veil" class="veil" role="dialog" aria-modal="true"><div id="modal" class="modal"></div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const C=[
+{name:'Knight',icon:'⚔️',hp:120,atk:10,def:8,pass:'Iron Body · ลดดาเมจ 20%'},
+{name:'Mage',icon:'🧙',hp:80,atk:16,def:3,pass:'Arcane Power · ไม่สน DEF 30%'},
+{name:'Thief',icon:'🗡️',hp:90,atk:12,def:5,pass:'Robbery · รับเงินจาก PvP เพิ่ม'},
+{name:'Priest',icon:'✚',hp:110,atk:8,def:6,pass:'Regeneration · ฟื้น 10% ต้นเทิร์น'},
+{name:'Merchant',icon:'⚖️',hp:100,atk:10,def:5,pass:'Bargaining · ลดราคาซื้อ 25%'},
+{name:'Ranger',icon:'🏹',hp:100,atk:13,def:4,pass:'Monster Slayer · ดาเมจ PvE +25%'}];
+const CFG={2:{w:4,h:3,rounds:12,normal:3,elite:1,shop:1,chest:1,san:1,mystery:1,seals:1},3:{w:5,h:4,rounds:10,normal:6,elite:2,shop:2,chest:2,san:1,mystery:2,seals:2},4:{w:5,h:4,rounds:9,normal:6,elite:2,shop:2,chest:2,san:1,mystery:2,seals:2},5:{w:5,h:5,rounds:8,normal:8,elite:3,shop:2,chest:3,san:2,mystery:2,seals:3},6:{w:6,h:5,rounds:7,normal:10,elite:4,shop:2,chest:3,san:2,mystery:3,seals:3}};
+const TYPES={castle:['🏰','Castle'],monster:['👺','Monster'],elite:['🗿','Elite'],shop:['🏪','Shop'],treasure:['💎','Treasure'],sanctuary:['⛲','Sanctuary'],mystery:['❔','Mystery'],dungeon:['🏚️','Dungeon'],boss:['🐉','Boss'],empty:['🌿','Empty']};
+const ACT={Swap:'สลับตำแหน่งกับเพื่อน แทนการเดิน',Teleport:'ย้ายไปช่องใดก็ได้ แทนการเดิน',Curse:'ลด ATK เป้าหมาย 30% ใน Clash ถัดไป',Robbery:'ขโมย 15% ของ Gold สูงสุด 150 G',Freeze:'ลดระยะเดินเป้าหมายเหลือ 1 ในเทิร์นถัดไป',Berserk:'เพิ่มดาเมจ 50% ใน Clash ถัดไป',Disarm:'งดโบนัสอาวุธเป้าหมายใน Clash ถัดไป'};
+const CNT={Rebirth:'รอดจากการตาย และฟื้น 30% HP',Mirror:'สะท้อน Active Skill กลับไปยังผู้ใช้',Nullify:'ยกเลิก Active Skill ที่ได้รับ',Revenge:'สะท้อนดาเมจที่ได้รับ 50%',Escape:'หนีมอนสเตอร์สำเร็จแน่นอน', 'Anti-Theft':'ป้องกันการขโมยเงินหรือสมบัติ',Anchor:'ป้องกันการถูกบังคับย้ายตำแหน่ง','Last Stand':'รอดด้วย 1 HP และสวนกลับ 50% ATK พื้นฐาน'};
+const MON={
+Goblin:[25,10,3,[50,25,25],'random','สุ่มโจมตีผู้เล่น'],Wolf:[35,13,4,[55,20,25],'weak','โจมตีผู้ที่ HP ต่ำที่สุด'],Orc:[60,18,7,[70,15,15],'owner','โจมตีเจ้าของเทิร์น · ชอบ Attack'],Golem:[80,15,12,[20,60,20],'owner','โจมตีเจ้าของเทิร์น · ชอบ Guard'],
+Sentinel:[35,14,6,[50,25,25],'owner','โจมตีเจ้าของเทิร์น'],Guardian:[50,17,8,[35,45,20],'random','สุ่มโจมตี · ชอบ Guard'],Abyss:[65,20,10,[45,20,35],'weak','โจมตีผู้ที่ HP ต่ำที่สุด'],Dragon:[120,22,12,[40,30,30],'all','โจมตีผู้เล่นทั้งสองคน']};
+const CMDS=['Attack','Guard','Break'], win={Attack:'Break',Guard:'Attack',Break:'Guard'};
+const rand=a=>a[Math.floor(Math.random()*a.length)], rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function weighted(vals,weights){let r=Math.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<vals.length;i++){r-=weights[i];if(r<0)return vals[i]}return vals[vals.length-1]}
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const fmt=x=>Number.isInteger(x)?String(x):x.toFixed(1);
+const slots=['Weapon','Armor','Accessory'];
+const tierNames=['Starter','Common','Rare','Epic','Legendary'],tierPrices=[[0,0,0],[150,120,100],[300,250,200],[600,500,400],[1000,900,800]];
+const affinityWeapon={Knight:'Long Sword',Mage:'Magic Staff',Thief:'Shadow Dagger',Priest:'Holy Scepter',Merchant:'Golden Blade',Ranger:'Long Bow'};
+let uid=0;
+function equipment(slot,tier=1,aff=null){if(slot!=='Weapon')aff=null;let i=slots.indexOf(slot),names=['Blade','Mail','Vital Ring'];return {id:++uid,kind:'equipment',slot,tier,aff,name:tier===0?'Starter '+names[i]:tierNames[tier]+' '+(slot==='Weapon'&&aff?affinityWeapon[aff]:names[i]),value:i===0?2+2*tier:i===1?1+tier:5*tier,price:tierPrices[tier][i]}}
+function eqLabel(e){return e?e.name+' · '+(e.slot==='Weapon'?'ATK':e.slot==='Armor'?'DEF':'HP')+' +'+e.value+(e.aff?' · '+e.aff+' affinity':''):'ว่าง'}
+function stats(a){let w=a.eq.Weapon,ar=a.eq.Armor,ac=a.eq.Accessory;return {max:a.base.hp+(ac?.value||0),atk:a.base.atk+(w?.value||0)+(w?.aff===a.name?2:0),def:a.base.def+(ar?.value||0)}}
+function refreshHp(a,oldMax){a.hp=clamp(a.hp+(stats(a).max-oldMax),1,stats(a).max)}
+function equip(a,e){let before=stats(a).max,old=a.eq[e.slot];a.eq[e.slot]=e;refreshHp(a,before);return old}
+const sets={Royal:{names:['Royal Seal','Royal Scepter'],bonus:5},Dragon:{names:['Dragon Egg','Dragon Fang','Dragon Heart'],bonus:9},Elemental:{names:['Fire Crystal','Water Crystal','Earth Crystal','Wind Crystal'],bonus:14}};
+const makeTreasure=(name,v,rarity,set=null)=>({id:++uid,kind:'treasure',name,v,rarity,set});
+let uniquePool=[],chestResp=[];
+function initTreasures(){uniquePool=[...['Lost Crown','Star of Dawn','Ancient Chalice','Moonstone','Phoenix Feather'].map(n=>makeTreasure(n,7,'Legendary')),...Object.entries(sets).flatMap(([s,v])=>v.names.map(n=>makeTreasure(n,2,'Rare',s)))]}
+function drawTreasures(count=3){let options=[],pool=[...uniquePool];for(let i=0;i<count;i++){let rar=weighted(['Common','Rare','Legendary'],[60,30,10]);let candidates=pool.filter(t=>t.rarity===rar);if(rar==='Legendary'&&candidates.length||rar==='Rare'&&candidates.length&&Math.random()<.7){let t=rand(candidates);options.push(t);pool=pool.filter(x=>x.id!==t.id)}else options.push(makeTreasure(rand(rar==='Common'?['Silver Ring','Old Coin','Jade Bead']:['Royal Gem','Golden Idol','Ancient Ruby']),rar==='Common'?2:4,rar==='Common'?'Common':'Rare'))}return options}
+function claimTreasure(t){uniquePool=uniquePool.filter(x=>x.id!==t.id);return t}
+function restoreTreasure(t){if(t.kind==='treasure'&&(t.set||t.rarity==='Legendary')&&!uniquePool.some(v=>v.id===t.id))uniquePool.push(t)}
+function treasureLabel(t){return t.name+' · '+t.v+' VP'+(t.set?' · '+t.set+' Set':'')+' · '+t.rarity}
+function setCount(a){return Object.entries(sets).filter(([s,v])=>v.names.every(name=>a.treasures.some(t=>t.name===name))).length}
+function treasureVP(a){return a.treasures.reduce((s,t)=>s+t.v,0)+Object.entries(sets).reduce((s,[k,v])=>s+(v.names.every(name=>a.treasures.some(t=>t.name===name))?v.bonus:0),0)}
+let P=[],B=[],N=0,config,W,H,R=1,I=0,stage='setup',viewer=null,busy=false,moved=false,acted=false,prepUsed=false,escapeReady=false,offs=0,eliteKills=0,log=[],draftOrder=[],draftAt=0,finishedScores=[],reveal=0;
+const p=()=>P[I],dist=(a,b)=>Math.abs(a%W-b%W)+Math.abs(Math.floor(a/W)-Math.floor(b/W)),safe=b=>['castle','shop','sanctuary','empty'].includes(b.t);
+const PVP_UNLOCK_ROUND=3;
+const pvpUnlocked=()=>R>=PVP_UNLOCK_ROUND;
+const combatTile=b=>['monster','elite','dungeon','boss','treasure'].includes(b.t);
+const hostile=b=>!!b.mon&&b.mon.hp>0&&(b.t!=='boss'||eliteKills>=config.seals);
+const capacity=b=>safe(b)?Infinity:2;
+function occupants(i,except=null){return P.filter(q=>q!==except&&q.pos===i)}
+const canEnter=(a,i)=>B[i]&&occupants(i,a).length<capacity(B[i])&&(B[i].t!=='boss'||eliteKills>=config.seals);
+function say(s){log.unshift('R'+R+' · '+s);if(log.length>120)log.pop()}
+function mon(name){let [hp,atk,def,weights,target,behavior]=MON[name];return {name,hp,max:hp,atk,def,weights,target,behavior}}
+const CHEST_SIZE=3,CHEST_PLAYER_COOLDOWN=2;
+function chestCount(b){return b.chestCards?.length??CHEST_SIZE}
+function chestReadyRound(b,a){return b.chestReady?.[a.id]??0}
+function canOpenChest(a,b){return !acted&&!escapeReady&&b.t==='treasure'&&chestCount(b)>0&&R>=chestReadyRound(b,a)}
+function createTile(t){return {t,mon:t==='monster'?mon(rand(['Goblin','Wolf'])):t==='elite'?mon(rand(['Orc','Golem'])):t==='dungeon'?mon('Sentinel'):t==='boss'?mon('Dragon'):null,floor:1,readyAt:0,stock:t==='shop'?newStock():[],complete:false,...(t==='treasure'?{chestCards:null,chestReady:{}}:{})}}
+function newStock(){return [...slots.map(s=>equipment(s,weighted([1,2],[65,35]),s==='Weapon'?rand(C).name:null)),{kind:'potion',name:'Healing Potion',price:50,stock:2,id:++uid}]}
+function generateMap(){W=config.w;H=config.h;let a=Array(W*H).fill(null),available=()=>a.map((v,i)=>v===null?i:-1).filter(i=>i>=0),place=(t,i)=>a[i]=createTile(t);place('castle',0);place('boss',a.length-1);place('dungeon',a.length-2);let fixedShop=[Math.min(W-1,2),Math.floor(H/2)*W];for(let i=0;i<config.shop;i++)place('shop',fixedShop[i]);let fixedSan=[(H-1)*W,Math.floor(H/2)*W+W-1];for(let i=0;i<config.san;i++)place('sanctuary',fixedSan[i]);let far=available().sort((a,b)=>dist(0,b)-dist(0,a)+0);let farPool=far.slice(0,Math.max(config.elite+2,Math.ceil(far.length*.6)));for(let i of shuffle(farPool).slice(0,config.elite))place('elite',i);let remain=shuffle(available());for(let [t,n] of [['monster',config.normal],['treasure',config.chest],['mystery',config.mystery]])for(let k=0;k<n;k++)place(t,remain.shift());available().forEach(i=>place('empty',i));return a}
+function missionFor(){let large=N>=5,normal=[
+{id:'hunt',name:'Monster Hunter',text:'กำจัดมอนสเตอร์ '+(N===2?4:N<=4?3:2)+' ตัว',vp:8,test:a=>a.kills>=(N===2?4:N<=4?3:2)},
+{id:'explore',name:'Explorer',text:'สำรวจ '+(N===2?8:N<=4?6:5)+' ช่อง',vp:6,test:a=>a.seen.size>=(N===2?8:N<=4?6:5)},
+{id:'wealth',name:'Wealthy Hero',text:'มี '+(N===2?700:N<=4?600:500)+' G ตอนจบ',vp:8,test:a=>a.gold>=(N===2?700:N<=4?600:500)},
+{id:'pacifist',name:'Pacifist',text:'ไม่เริ่ม PvP และไม่ตาย',vp:4,test:a=>!a.initiated&&!a.deaths},
+{id:'treasure',name:'Treasure Hunter',text:'ครองสมบัติ '+(large?2:3)+' ชิ้น',vp:8,test:a=>a.treasures.length>=(large?2:3)},
+{id:'diplomat',name:'Diplomat',text:'Trade สำเร็จ 2 ครั้ง',vp:6,test:a=>a.trades>=2},
+{id:'nemesis',name:'Nemesis',text:'กำจัดผู้เล่น 1 ครั้ง',vp:10,test:a=>a.pvpKills>=1},
+{id:'dungeon',name:'Dungeon Master',text:'ผ่านชั้น 2 และนำของออกสำเร็จ',vp:10,test:a=>a.extracted>=2}];
+let legendary=[{id:'hero',name:'The True Hero',text:'ร่วมกำจัด Boss + ออกจาก Dungeon ชั้น 2 + ไม่ตาย',test:a=>a.bossKills>0&&a.extracted>=2&&!a.deaths},{id:'dark',name:'The Dark Lord',text:'กำจัดผู้เล่น 2 ครั้ง + ครอง Legendary Treasure',test:a=>a.pvpKills>=2&&a.treasures.some(t=>t.rarity==='Legendary')},{id:'collector',name:'The Collector',text:'สะสมครบ 2 Collection Sets',test:a=>setCount(a)>=2}].map(m=>({...m,legend:true,vp:0}));
+// Very short matches cannot reasonably complete two sets or both dungeon and boss; keep Dark Lord.
+if(large)legendary=legendary.filter(m=>m.id==='dark');
+return Math.random()<.2?rand(legendary):rand(normal)}
+function newPlayer(id,base){return {id,base,name:base.name,icon:base.icon,hp:base.hp+0,gold:300,glory:0,monsterVP:0,kills:0,bossKills:0,pvpKills:0,deaths:0,initiated:0,trades:0,seen:new Set([0]),pos:0,eq:{Weapon:equipment('Weapon',0),Armor:equipment('Armor',0),Accessory:null},reserve:[],potions:1,treasures:[],skill:rand(Object.keys(ACT)),counter:rand(Object.keys(CNT)),mission:missionFor(),ally:null,engaged:false,pending:[],dungeonDepth:0,extracted:0,boost:1,curse:false,disarm:false,freeze:false,stepLimit:2}}
+
+const PLAYER_COLORS=['#367da5','#ad7a14','#b65355','#7962a0','#227d78','#886142'];
+const colorOf=id=>PLAYER_COLORS[id-1]||'#55705a';
+const token=(id,extra='')=>'<span class="token '+extra+'" style="--pc:'+colorOf(id)+'">P'+id+'</span>';
+let selectedClass=null,inspectMode=null;
+$('start').onclick=()=>{if(stage!=='setup')return;N=2;config=CFG[2];draftOrder=shuffle(Array.from({length:N},(_,i)=>i+1));draftAt=0;P=[];viewer=null;stage='draft';selectedClass=null;$('start').disabled=true;$('setup-controls').hidden=true;$('draft').hidden=false;draft()};
+function draft(){
+  const id=draftOrder[draftAt];$('draft-title').textContent='เลือกอาชีพ';$('draft-player-token').textContent='P'+id;$('draft-player-token').style.background=colorOf(id);
+  $('draft-progress').innerHTML=draftOrder.map((pid,i)=>token(pid,i<draftAt?'done':i===draftAt?'next':'')).join('');
+  let box=$('draftchoices');box.replaceChildren();
+  C.forEach(base=>{let b=document.createElement('button'),owner=P.find(a=>a.name===base.name);b.disabled=!!owner;b.className='class-card'+(selectedClass===base?' selected':'');b.innerHTML='<span class="class-icon">'+base.icon+'</span><b>'+base.name+'</b><span class="class-stats">HP '+base.hp+' · ATK '+base.atk+' · DEF '+base.def+'</span><small>'+base.pass+'</small>'+(owner?'<span class="taken">P'+owner.id+' เลือกแล้ว</span>':'');b.onclick=()=>{if(stage!=='draft'||owner)return;selectedClass=base;draft()};box.append(b)});
+  $('draftconfirm').disabled=!selectedClass;
+  $('draftconfirm').textContent='P'+id+' · '+(draftAt===N-1?'ยืนยันและเริ่มเกม →':'ยืนยันและไปต่อ →');
+  $('draft-hint').textContent=selectedClass?'เลือก '+selectedClass.name+' แล้ว':'เลือกอาชีพที่ต้องการ';
+}
+$('draftconfirm').onclick=()=>{if(stage!=='draft'||!selectedClass||P.some(a=>a.name===selectedClass.name))return;P.push(newPlayer(draftOrder[draftAt],selectedClass));selectedClass=null;if(++draftAt<N)draft();else{ $('draftconfirm').disabled=true;startGame() }};
+async function startGame(){
+ initTreasures();B=generateMap();P.reverse();I=0;R=1;stage='intro';busy=true;viewer=null;$('setup').hidden=true;$('game').hidden=true;
+ // The last player to draft starts the game, so let them finish the private reveal last.
+ for(const a of [...P].reverse()){await handoff(a,true);await introHero(a);await introCards(a,a===p())}
+ stage='game';$('game').hidden=false;say('การผจญภัยเริ่มต้น');await beginTurn()
+}
+function title(a){return 'P'+a.id+' · '+a.name}
+function syncInteractionLock(){const locked=$('veil').classList.contains('show')||!!inspectMode;$('game').inert=locked;document.body?.classList.toggle('overlay-open',locked)}
+function setOverlay(on){if(on)closeInspect();$('veil').classList.toggle('show',on);if(on){$('veil').scrollTop=0;$('modal').scrollTop=0}syncInteractionLock()}
+function hideOverlay(){setOverlay(false);$('veil').classList.toggle('battle-veil',false);$('veil').classList.toggle('shop-veil',false);$('modal').className='modal';$('modal').replaceChildren()}
+function modalTitle(title,desc='',actor=null,mode='choice',separate=false){let m=$('modal');$('veil').classList.toggle('battle-veil',false);$('veil').classList.toggle('shop-veil',false);m.className='modal';m.replaceChildren();m.scrollTop=0;$('veil').scrollTop=0;if(actor)m.append(actorContext(actor,mode,separate).root);let h=document.createElement('h2');h.textContent=title;m.append(h);if(desc){let p=document.createElement('p');p.textContent=desc;m.append(p)}return m}
+function handoff(a,initial=false){if(viewer===a)return Promise.resolve();return new Promise(resolve=>{setOverlay(true);let m=modalTitle('ส่งเครื่องให้ '+title(a),(initial?'ขั้นตอน 1/3 · ':'')+'หน้าจอนี้ซ่อนมือไพ่และข้อมูลส่วนตัวของผู้เล่นคนอื่น',a,'handoff');let b=document.createElement('button');b.className='primary';b.textContent='P'+a.id+' · ฉันพร้อมแล้ว';b.onclick=()=>{viewer=a;hideOverlay();resolve()};m.append(b)})}
+// All decisions are untimed. Only presentation animations have short delays.
+
+const BATTLE_COMMANDS={Attack:{icon:'⚔️',hint:'ชนะ BREAK'},Guard:{icon:'🛡️',hint:'ชนะ ATTACK'},Break:{icon:'💥',hint:'ชนะ GUARD'}};
+const battleName=a=>a.base?title(a).toUpperCase():a.name.toUpperCase();
+const battleShort=a=>a.base?'P'+a.id:a.name.toUpperCase();
+function battleSnapshot(match,fallen=[]){
+ let snap=new Map();
+ for(const a of [...match.left,...match.right]){
+   let st=a.base?stats(a):{max:a.max,atk:a.atk,def:a.def};
+   snap.set(a,{name:battleName(a),id:a.base?a.id:null,icon:a.base?a.icon:match.monsterIcon,hp:fallen.includes(a)?0:clamp(a.hp,0,st.max),max:st.max,atk:st.atk,def:st.def,behavior:a.base?'':a.behavior});
+ }
+ return snap;
+}
+function battleNode(tag,cls='',content=''){let el=document.createElement(tag);el.className=cls;if(content!=='')el.textContent=content;return el}
+
+function actorContext(a,mode='choice',separate=false){
+ const owner=p(),different=!!owner&&owner!==a;
+ const root=battleNode('div','actor-context');root.style.borderLeftColor=colorOf(a.id);
+ root.dataset.actor=a.id;root.dataset.turn=owner?.id||a.id;root.dataset.mode=mode;
+ const primary=battleNode('div','actor-primary'),chip=battleNode('span','actor-chip','P'+a.id);
+ chip.style.background=colorOf(a.id);
+ const label=battleNode('div'),role=battleNode('div','actor-role',mode==='handoff'?'ผู้ที่จะรับเครื่องตอนนี้':mode==='reveal'?'กำลังแสดงผล · รอสักครู่':mode==='intro'?'ผู้เล่นที่กำลังเตรียมตัว':different?'ผู้ที่ต้องกดตอนนี้ · ตอบกลับในเทิร์น P'+owner.id:'เจ้าของเทิร์น · ผู้ที่ต้องกดตอนนี้');
+ label.append(role,battleNode('div','actor-name',title(a).toUpperCase()));primary.append(chip,label);root.append(primary);
+ return {root,role,actor:a};
+}
+function battleNext(frame){
+ frame.context.role.textContent='ผู้กดไปต่อ';
+ frame.context.root.dataset.mode='continue';
+ return battleNode('button','primary battle-continue','P'+frame.context.actor.id+' · ไปต่อ →');
+}
+
+function introHero(a){
+ return new Promise(resolve=>{
+   setOverlay(true);const m=modalTitle('ข้อมูลอาชีพ','ขั้นตอน 2/3 · ตรวจสอบตัวละครของคุณ',a,'intro');m.className='modal intro-modal';
+   const st=stats(a),hero=battleNode('div','intro-class-main');
+   hero.append(battleNode('div','intro-class-icon',a.icon),battleNode('div','intro-class-name',a.name.toUpperCase()));m.append(hero);
+   const statsRow=battleNode('div','intro-stats');
+   for(const [label,value] of [['HP',a.hp+'/'+st.max],['ATK',st.atk],['DEF',st.def]]){let card=battleNode('div','intro-stat');card.append(battleNode('span','intro-stat-label',label),battleNode('span','intro-stat-value',String(value)));statsRow.append(card)}
+   m.append(statsRow);
+   let passive=battleNode('div','intro-passive');passive.append(battleNode('div','intro-passive-label','PASSIVE SKILL'),battleNode('div','intro-passive-name',a.base.pass));m.append(passive);
+   let gear=battleNode('div','intro-gear');gear.append(battleNode('h3','','อุปกรณ์เริ่มต้น'));let grid=battleNode('div','intro-gear-grid');
+   for(const slot of slots)grid.append(shopGearCard(slot,a.eq[slot]));gear.append(grid);
+   let resources=battleNode('div','intro-gear-info');resources.append(battleNode('span','','Healing Potion '+a.potions+'/2'),battleNode('span','intro-gear-gold',fmt(a.gold)+' G'));gear.append(resources);m.append(gear);
+   const next=battleNode('button','primary intro-next','P'+a.id+' · ไปดูไพ่ลับ →');let done=false;
+   next.onclick=()=>{if(done)return;done=true;next.disabled=true;hideOverlay();resolve()};m.append(next)
+ })
+}
+function introDeck(a){
+ return [
+  {type:'ACTIVE SKILL',kind:'active',icon:'⚡',name:a.skill,desc:ACT[a.skill],info:'ใช้ในเทิร์นของคุณ'},
+  {type:'COUNTER SKILL',kind:'counter',icon:'🛡️',name:a.counter,desc:CNT[a.counter],info:'ใช้เมื่อเข้าเงื่อนไขตอบโต้'},
+  {type:a.mission.legend?'LEGENDARY MISSION':'SECRET MISSION',kind:a.mission.legend?'mission legend':'mission',icon:a.mission.legend?'👑':'📜',name:a.mission.name,desc:a.mission.text,info:a.mission.legend?'SPECIAL VICTORY':fmt(a.mission.vp)+' VP'}
+ ];
+}
+function introCardBack(type){
+ let card=battleNode('div','intro-card back');card.append(battleNode('div','intro-back-icon','?'),battleNode('div','intro-card-type',type));return card;
+}
+function revealIntroCard(card,data){
+ card.replaceChildren();card.className='intro-card intro-card-face '+data.kind;
+ card.append(battleNode('span','intro-card-type',data.type),battleNode('span','intro-card-symbol',data.icon),battleNode('div','intro-card-title',data.name),battleNode('div','intro-card-desc',data.desc),battleNode('div','intro-card-value',data.info));
+}
+async function introCards(a,last){
+ setOverlay(true);const m=modalTitle('เปิดไพ่เริ่มต้น','ขั้นตอน 3/3 · ไพ่ทั้งสามใบเป็นข้อมูลลับของคุณ',a,'intro');m.className='modal intro-modal';
+ const row=battleNode('div','intro-cards'),backs=['ACTIVE SKILL','COUNTER SKILL','MISSION'].map(introCardBack);backs.forEach(card=>row.append(card));m.append(row);
+ m.append(battleNode('div','intro-private-note','ไพ่ลับจะดูได้อีกครั้งใน Inventory ของคุณ'));
+ let next=battleNode('button','primary intro-next','P'+a.id+' · '+(last?'เริ่มเกม →':'ยืนยันและส่งเครื่องต่อ →'));next.disabled=true;m.append(next);
+ let deck=introDeck(a);
+ for(let i=0;i<deck.length;i++){await battleWait(i===0?430:280);revealIntroCard(backs[i],deck[i])}
+ next.disabled=false;next.focus?.();
+ await new Promise(resolve=>{let done=false;next.onclick=()=>{if(done||next.disabled)return;done=true;next.disabled=true;hideOverlay();resolve()}});
+}
+function battleFighter(snap,choosing){
+ let card=battleNode('div','battle-fighter'+(choosing?' choosing':''));
+ if(snap.id)card.style.borderTopColor=colorOf(snap.id);
+ card.style.setProperty?.('--pc',snap.id?colorOf(snap.id):'#55705a');
+ let top=battleNode('div','battle-fighter-top');top.append(battleNode('span','battle-icon',snap.icon));
+ if(snap.id)top.append(battleNode('span','battle-fighter-token','P'+snap.id));
+ card.append(top,battleNode('div','battle-name',snap.name));
+ let track=battleNode('div','battle-hp-track'),fill=battleNode('div','battle-hp-fill');
+ fill.style.width=(snap.max?snap.hp/snap.max*100:0)+'%';fill.classList.toggle('low',snap.hp<snap.max*.3);track.classList.toggle('zero',snap.hp===0);card.classList.toggle('zero',snap.hp===0);track.append(fill);
+ let hp=battleNode('div','battle-hp'),label=battleNode('span','',snap.hp+'/'+snap.max+' HP'),delta=battleNode('span','battle-hp-delta');hp.append(label,delta);delta.hidden=true;
+ card.append(track,hp,battleNode('div','battle-stats','ATK '+snap.atk+' · DEF '+snap.def));
+ if(snap.behavior)card.append(battleNode('div','battle-behavior',snap.behavior));
+ return {card,track,fill,label,delta};
+}
+function battleFrame(match,snapshot,choosing=null){
+ setOverlay(true);$('veil').classList.toggle('shop-veil',false);$('veil').classList.toggle('battle-veil',true);
+ let modal=$('modal');modal.className='modal battle-modal';modal.replaceChildren();
+ let context=actorContext(choosing||viewer||p(),choosing?'choice':'reveal',!!choosing&&choosing!==p());modal.append(context.root);
+ let top=battleNode('div','battle-heading');top.append(battleNode('span','','BATTLE · '+match.kind),battleNode('span','','ROUND '+R+' / '+config.rounds));modal.append(top);
+ let duel=battleNode('div','battle-duel'),cards=new Map();
+ const side=actors=>{let el=battleNode('div','battle-side'+(actors.length>1?' coop':''));
+   for(const a of actors){let view=battleFighter(snapshot.get(a),choosing===a);cards.set(a,view);el.append(view.card)}return el};
+ duel.append(side(match.left),battleNode('div','battle-versus','VS'),side(match.right));modal.append(duel);
+ let status=battleNode('div','battle-status'),lines=battleNode('div','battle-lines');
+ lines.setAttribute?.('aria-live','polite');status.append(lines);modal.append(status);
+ return {modal,cards,status,lines,context};
+}
+function battleLines(frame,lines){frame.lines.replaceChildren();for(const l of [...lines].reverse())frame.lines.append(battleNode('div','battle-line'+(l.cls?' '+l.cls:''),l.text))}
+function battleHP(frame,before,after){
+ for(const [a,view] of frame.cards){
+   let prev=before.get(a),next=after.get(a),d=next.hp-prev.hp;
+   view.fill.style.width=(next.max?next.hp/next.max*100:0)+'%';view.fill.classList.toggle('low',next.hp<next.max*.3);view.track.classList.toggle('zero',next.hp===0);view.card.classList.toggle('zero',next.hp===0);
+   view.label.textContent=next.hp+'/'+next.max+' HP';view.delta.textContent=d<0?'−'+Math.abs(d)+' HP':d>0?'+'+d+' HP':'';
+   view.delta.hidden=d===0;view.delta.classList.toggle('heal',d>0);if(d<0)view.card.classList.toggle('hit',true);
+ }
+}
+function battleChoiceUI(a,match,options,choose){
+ let frame=battleFrame(match,battleSnapshot(match),a);battleLines(frame,[{text:'P'+a.id+' · เลือก ACTION'}]);
+ let area=battleNode('div','battle-actions');area.append(battleNode('h3','','ACTION · P'+a.id));let buttons=battleNode('div','battle-options');
+ options.forEach((name,i)=>{let cmd=BATTLE_COMMANDS[name],b=battleNode('button','battle-command');b.append(battleNode('span','battle-command-icon',cmd.icon),battleNode('span','battle-command-name',name.toUpperCase()),battleNode('span','battle-command-hint',cmd.hint));b.onclick=()=>choose(i);buttons.append(b)});
+ area.append(buttons);frame.modal.append(area);
+}
+function battleWait(ms,next=null){
+ return new Promise(resolve=>{if(next){let done=false;next.onclick=()=>{if(done)return;done=true;next.disabled=true;resolve()}}else setTimeout(resolve,ms)});
+}
+async function presentClash(match,before,orders,after,quickVictory=false){
+ let frame=battleFrame(match,before),lines=[];
+ const reveal=actors=>{for(const a of actors){let cmd=orders.get(a);lines.push({text:battleShort(a)+' ใช้ '+BATTLE_COMMANDS[cmd].icon+' '+cmd.toUpperCase()})}battleLines(frame,lines)};
+ try{
+   reveal(match.left);await battleWait(520);
+   reveal(match.right);await battleWait(580);
+   battleHP(frame,before,after);
+   for(const [a,snap] of before){let hp=after.get(a).hp,loss=snap.hp-hp;lines.push({text:battleShort(a)+(loss>0?' HP −'+loss:' · ไม่เสีย HP'),cls:loss>0?'loss':''})}
+   battleLines(frame,lines);
+   if(quickVictory)await battleWait(650);
+   else{let next=battleNext(frame);frame.status.append(next);await battleWait(2400,next)}
+   return lines;
+ }finally{hideOverlay()}
+}
+async function presentAftermath(match,afterHit,fallen,mergeIntoVictory=false){
+ let result=battleSnapshot(match,fallen),lines=[];
+ for(const [a,old] of afterHit){let now=result.get(a);if(fallen.includes(a))lines.push({text:battleShort(a)+' พ่ายแพ้ · กลับ Castle',cls:'loss'});else if(now.hp>old.hp)lines.push({text:battleShort(a)+' ฟื้น HP +'+(now.hp-old.hp),cls:'recover'});else if(now.hp<old.hp)lines.push({text:battleShort(a)+' HP −'+(old.hp-now.hp)+' จาก Counter',cls:'loss'})}
+ if(!lines.length||mergeIntoVictory)return lines;
+ let frame=battleFrame(match,afterHit);
+ try{battleHP(frame,afterHit,result);battleLines(frame,lines);let next=battleNext(frame);frame.status.append(next);await battleWait(1800,next);return lines}finally{hideOverlay()}
+}
+async function presentVictory(context,rewards,tileType){
+ let {match,snapshot,lines}=context,frame=battleFrame(match,snapshot),combined=[...lines];
+ if(tileType==='dungeon'&&rewards.length)combined.push({text:'ไอเท็มจาก Dungeon ต้องนำออกให้สำเร็จ',cls:'reward-note'});
+ if(!rewards.length)combined.push({text:'มอนสเตอร์ถูกกำจัด แต่ไม่มีผู้รอดชีวิตรับรางวัล',cls:'reward-note'});
+ // Newest first in the visible log, with actual per-player rewards at the top.
+ for(const r of [...rewards].reverse())combined.push({text:'P'+r.player.id+' ได้รับ 💰 '+fmt(r.gold)+' GOLD / 🟢 MONSTER VP +'+fmt(r.monsterVP)+(r.glory?' / 🏆 GLORY +'+fmt(r.glory):''),cls:'reward'});
+ try{
+   battleLines(frame,combined);let next=battleNext(frame);frame.status.append(next);await battleWait(3400,next);
+ }finally{hideOverlay()}
+}
+
+function shopGearCard(slot,item,salePrice=null,onSell=null){
+ const card=battleNode(onSell?'button':'div',onSell?'shop-reserve-card':'shop-gear-card');
+ card.append(battleNode('span','shop-gear-slot',slot),battleNode('span','shop-gear-label',eqLabel(item)));
+ if(onSell){card.append(battleNode('span','shop-sell-price','ขาย +'+fmt(salePrice)+' G'));card.onclick=onSell}
+ return card;
+}
+function shopChoiceUI(a,data,choose){
+ const {buy,sale}=data;
+ setOverlay(true);$('veil').classList.toggle('battle-veil',false);$('veil').classList.toggle('shop-veil',true);
+ const modal=$('modal');modal.className='modal shop-modal';modal.replaceChildren();modal.append(actorContext(a,'choice',false).root);
+ const header=battleNode('div','shop-panel shop-header'),intro=battleNode('div');
+ intro.append(battleNode('h2','','ร้านค้า'),battleNode('div','shop-subtitle','P'+a.id+' · เลือกซื้อหรือขายอุปกรณ์'));
+ header.append(intro);modal.append(header);
+ const action=battleNode('div','shop-panel shop-actions');action.append(battleNode('h3','','ACTION'));
+ const products=battleNode('div','shop-products');
+ buy.forEach(({t,cost},i)=>{
+   const card=battleNode('button','shop-product'),isPotion=t.kind==='potion';
+   const reason=a.gold<cost?'เงินไม่พอ':isPotion&&a.potions>=2?'ช่องยาเต็ม':'';
+   const detail=isPotion?'+30 HP':(t.slot==='Weapon'?'ATK':t.slot==='Armor'?'DEF':'HP')+' +'+t.value;
+   card.append(battleNode('span','shop-product-name',t.name.toUpperCase()),battleNode('span','shop-product-detail',detail));
+   if(t.aff)card.append(battleNode('span','shop-product-affinity',t.aff+' affinity'+(a.name===t.aff?' · ATK +2 เพิ่ม':'')));
+   let price=battleNode('span','shop-price-row');
+   if(isPotion)price.append(battleNode('span','shop-stock','(เหลือ '+t.stock+')'));
+   if(cost<t.price)price.append(battleNode('span','shop-original-price',fmt(t.price)+' G'));
+   price.append(battleNode('span','shop-price',fmt(cost)+' G'));card.append(price);
+   if(reason)card.append(battleNode('span','shop-reason',reason));
+   card.disabled=!!reason;card.onclick=()=>{if(!reason)choose(i)};products.append(card)
+ });
+ if(buy.length)action.append(products);else action.append(battleNode('div','shop-empty','สินค้าหมดแล้ว'));
+ let exitRow=battleNode('div','shop-exit-row'),exit=battleNode('button','shop-exit');
+ exit.append(battleNode('span','shop-exit-mark','×'),battleNode('span','','ออกจากร้าน'));
+ exit.onclick=()=>choose(buy.length+sale.length);exitRow.append(exit);action.append(exitRow);modal.append(action);
+ const inventory=battleNode('div','shop-panel shop-wallet'),head=battleNode('div','shop-wallet-head'),who=battleNode('div'),wallet=battleNode('div');
+ let st=stats(a);
+ who.append(battleNode('h2','',title(a).toUpperCase()),battleNode('div','shop-subtitle',a.hp+'/'+st.max+' HP · ATK '+st.atk+' · DEF '+st.def));
+ wallet.append(battleNode('div','shop-wallet-label','WALLET'),battleNode('div','shop-wallet-value',fmt(a.gold)+' G'));
+ head.append(who,wallet);inventory.append(head,battleNode('h3','','อุปกรณ์ที่สวมใส่'));
+ const eq=battleNode('div','shop-equipped');for(const slot of slots)eq.append(shopGearCard(slot,a.eq[slot]));inventory.append(eq);
+ let reserveHead=battleNode('div','shop-reserve-head');
+ reserveHead.append(battleNode('h3','','อุปกรณ์สำรอง '+a.reserve.length+'/2 · ยา '+a.potions+'/2'));
+ if(sale.length)reserveHead.append(battleNode('span','shop-empty','เลือกอุปกรณ์สำรองเพื่อขาย'));
+ inventory.append(reserveHead);let reserve=battleNode('div','shop-reserves');
+ sale.forEach(({t,price},j)=>reserve.append(shopGearCard(t.slot,t,price,()=>choose(buy.length+j))));
+ if(sale.length)inventory.append(reserve);else inventory.append(battleNode('div','shop-empty','ไม่มีอุปกรณ์สำรอง'));
+ modal.append(inventory);
+}
+
+function equipmentComparison(a,e){
+ const key=e.slot==='Weapon'?'atk':e.slot==='Armor'?'def':'max',stat=key==='max'?'HP สูงสุด':key.toUpperCase();
+ const before=stats(a)[key],after=stats({...a,eq:{...a.eq,[e.slot]:e}})[key];
+ return {stat,before,after,delta:after-before};
+}
+function equipmentCompareUI(a,e){
+ let root=battleNode('div','equip-compare'),pair=battleNode('div','equip-pair'),comparison=equipmentComparison(a,e);
+ const unit=e.slot==='Weapon'?'ATK':e.slot==='Armor'?'DEF':'HP';
+ function card(item,label,isNew){
+   let view=battleNode('div','equip-compare-card'+(isNew?' new':''));
+   view.append(battleNode('span','equip-compare-label',label+' · '+e.slot),battleNode('span','equip-compare-name',item?.name||'ว่าง'),battleNode('span','equip-compare-stat',unit+' +'+(item?.value||0)));
+   if(item?.aff){let matched=item.aff===a.name;view.append(battleNode('span','equip-compare-affinity'+(matched?' matched':''),item.aff+' affinity'+(matched?' · โบนัส ATK +2':' · ไม่ได้รับโบนัส')))}
+   return view
+ }
+ pair.append(card(a.eq[e.slot],'อุปกรณ์เดิม',false),card(e,'อุปกรณ์ใหม่',true));root.append(pair);
+ let total=battleNode('div','equip-total'),values=battleNode('div','equip-total-values'),d=comparison.delta;
+ values.append(battleNode('span','',fmt(comparison.before)+' → '+fmt(comparison.after)),battleNode('span','equip-delta'+(d>0?' up':d<0?' down':''),d>0?'+'+fmt(d):d<0?'−'+fmt(Math.abs(d)):'ไม่เปลี่ยนแปลง'));
+ total.append(battleNode('span','',comparison.stat+' รวมหลังสวมใส่'),values);root.append(total);return root;
+}
+async function ask(a,heading,options,defaultIndex=0,seconds=10,desc='',battle=null,shopData=null,equipData=null){await handoff(a);return new Promise(resolve=>{
+ let separate=a!==p()||seconds===5,done=false;
+ function choose(i){if(done)return;done=true;hideOverlay();resolve(i)}
+ if(shopData){shopChoiceUI(a,shopData,choose)}
+ else if(battle){battleChoiceUI(a,battle,options,choose)}
+ else{setOverlay(true);let m=modalTitle(heading,desc,a,'choice',separate);if(equipData)m.append(equipmentCompareUI(a,equipData));let list=document.createElement('div');list.className='options';m.append(list);options.forEach((o,i)=>{let b=document.createElement('button');b.textContent=o;b.onclick=()=>choose(i);list.append(b)})}
+})}
+async function beginTurn(){busy=true;moved=false;acted=false;prepUsed=false;escapeReady=false;let a=p();a.stepLimit=a.freeze?1:2;a.freeze=false;if(a.name==='Priest')a.hp=Math.min(stats(a).max,a.hp+Math.ceil(stats(a).max*.1));await handoff(a);busy=false;render();if(typeof window!=='undefined'&&window.matchMedia?.('(max-width: 760px), (pointer: coarse) and (max-height: 600px)').matches)$('game').scrollIntoView?.({block:'start',behavior:'auto'})}
+const END_AFTER_PVE=Symbol('end-after-pve');
+async function run(fn){if(busy||stage!=='game')return;busy=true;try{const result=await fn();if(result===END_AFTER_PVE&&stage==='game')await endTurn()}catch(e){console.error(e);say('พบข้อผิดพลาดของเกม: '+e.message)}finally{if(stage==='game'){await handoff(p());busy=false;render()}else busy=false}}
+function btn(container,label,fn,{disabled=false,cls='',desc='',mark=''}={}){
+ let b=document.createElement('button');b.disabled=disabled;b.className='action-card '+cls;
+ let title=document.createElement('span');title.className='action-title';
+ if(mark){let symbol=document.createElement('span');symbol.className='action-mark';symbol.textContent=mark;symbol.setAttribute?.('aria-hidden','true');title.append(symbol)}
+ let labelText=document.createElement('span');labelText.textContent=label;title.append(labelText);b.append(title);
+ if(desc){let detail=document.createElement('span');detail.className='action-description';detail.textContent=desc;b.append(detail)}
+ b.onclick=()=>run(fn);container.append(b);return b
+}
+
+function canUseActive(a){return a===p()&&!acted&&!moved&&!prepUsed&&!escapeReady&&!!a.skill}
+function canUsePotion(a){return a===p()&&!acted&&!escapeReady&&a.potions>0&&a.hp<stats(a).max}
+function drinkPotion(a){
+ if(!canUsePotion(a))return;
+ const before=a.hp;a.potions--;a.hp=Math.min(stats(a).max,a.hp+30);say(title(a)+' ใช้ Potion · ฟื้น '+(a.hp-before)+' HP');
+}
+function inventorySkillButton(a){
+ if(!a.skill)return '';
+ const enabled=canUseActive(a),reason=acted?'ทำกิจกรรมของเทิร์นนี้แล้ว':moved?'ใช้ Skill ได้ก่อนเดินเท่านั้น':prepUsed?'ใช้ Skill ในเทิร์นนี้แล้ว':escapeReady?'ต้องเดินออกจากช่องนี้ก่อน':'';
+ return '<button id="inventory-use-skill" class="primary inventory-use-skill"'+(enabled?'':' disabled')+'>ใช้การ์ด '+a.skill.toUpperCase()+'</button>'+(reason?'<div class="inventory-use-note">'+reason+'</div>':'');
+}
+function inventoryPotionCard(a){
+ const enabled=canUsePotion(a),reason=acted?'ทำกิจกรรมของเทิร์นนี้แล้ว':escapeReady?'ต้องเดินออกจากช่องนี้ก่อน':a.potions===0?'ยาใช้หมดแล้ว':a.hp>=stats(a).max?'HP เต็มแล้ว':'';
+ return '<div class="inventory-consumable"><div class="inventory-consumable-info"><span class="inventory-potion-icon">🧪</span><div><strong>Healing Potion</strong><div class="inventory-potion-meta">+30 HP · เหลือ '+a.potions+'/2</div>'+(reason?'<div class="inventory-use-note">'+reason+'</div>':'')+'</div></div><button id="inventory-use-potion" class="primary inventory-use-potion"'+(enabled?'':' disabled')+'>ใช้ยาฟื้น HP</button></div>';
+}
+async function runInventoryAction(a,kind){
+ if(stage!=='game'||inspectMode!=='inventory'||busy||a!==p()||viewer!==a)return;
+ if(kind==='skill'&&canUseActive(a)){
+  closeInspect();await run(()=>useActive(a));
+ }else if(kind==='potion'&&canUsePotion(a)){
+  closeInspect();await run(()=>drinkPotion(a));
+  if(stage==='game'&&p()===a&&viewer===a)openInspect('inventory');
+ }
+}
+function privateHTML(a){
+  let s=stats(a),html='<div class="topline"><h3>'+a.icon+' '+title(a)+'</h3><span class="pill">HP '+a.hp+'/'+s.max+'</span></div><p class="muted">'+a.base.pass+'</p><div class="hand"><div class="card activeCard"><label>ACTIVE SKILL</label><b>'+(a.skill||'ใช้แล้ว')+'</b><div class="card-desc">'+(ACT[a.skill]||'')+'</div>'+inventorySkillButton(a)+'</div><div class="card counterCard"><label>COUNTER SKILL</label><b>'+(a.counter||'ใช้แล้ว')+'</b><div class="card-desc">'+(CNT[a.counter]||'')+'</div>'+(a.counter?'<div class="inventory-use-note">ระบบจะแจ้งให้ใช้เมื่อเข้าเงื่อนไข</div>':'')+'</div><div class="card"><label>'+(a.mission.legend?'LEGENDARY MISSION':'SECRET MISSION')+'</label><b>'+a.mission.name+'</b><div class="card-desc">'+a.mission.text+'</div><div class="card-status">'+(a.mission.test(a)?'✓ สำเร็จ':'ยังไม่สำเร็จ')+(a.mission.legend?' · Special Victory':' · '+a.mission.vp+' VP')+'</div></div></div>';
+  html+=inventoryPotionCard(a);
+  html+='<h3>อุปกรณ์ที่สวมใส่</h3><div class="equipment">'+slots.map(k=>'<div class="item"><b>'+k+'</b>'+eqLabel(a.eq[k])+'</div>').join('')+'</div><p>อุปกรณ์สำรอง '+a.reserve.length+'/2'+(a.ally!==null?' · 🤝 '+P.find(q=>q.id===a.ally)?.name:'')+'</p>';
+  if(a.reserve.length)html+='<div class="equipment">'+a.reserve.map(e=>'<div class="item"><b>'+e.slot+'</b>'+eqLabel(e)+'</div>').join('')+'</div>';
+  html+='<div class="separator"></div><h3>สมบัติส่วนตัว · '+treasureVP(a)+' VP</h3><p>'+(a.treasures.map(t=>'<span class="pill">'+treasureLabel(t)+'</span>').join('')||'<span class="muted">ยังไม่มีสมบัติ</span>')+'</p>';
+  if(a.pending.length)html+='<h3>ของรางวัลที่ยังอยู่ใน Dungeon</h3><p>'+a.pending.map(t=>'<span class="pill">'+(t.item?.name||t.item?.skill||'Skill Card')+'</span>').join('')+'</p>';
+  return html;
+}
+function closeInspect(){
+  if(!inspectMode)return;
+  inspectMode=null;$('inspect').hidden=true;$('private').innerHTML='';$('log').innerHTML='';$('private').hidden=$('log').hidden=true;
+  syncInteractionLock();
+}
+function openInspect(mode){
+  if(stage!=='game'||busy||escapeReady||viewer!==p()||$('veil').classList.contains('show'))return;
+  closeInspect();inspectMode=mode;$('inspect-close').textContent='P'+p().id+' · ปิด ✕';
+  if(mode==='inventory'){
+    $('inspect-title').textContent='Inventory · '+title(p());$('inspect-subtitle').textContent='P'+p().id+' · ข้อมูลส่วนตัวของเจ้าของเทิร์น';
+    const a=p();$('private').innerHTML=privateHTML(a);$('private').hidden=false;
+    const skillButton=$('inventory-use-skill'),potionButton=$('inventory-use-potion');
+    if(skillButton)skillButton.onclick=()=>runInventoryAction(a,'skill');
+    if(potionButton)potionButton.onclick=()=>runInventoryAction(a,'potion');
+  }else{
+    $('inspect-title').textContent='บันทึกการผจญภัย';$('inspect-subtitle').textContent='P'+p().id+' · เหตุการณ์ล่าสุดอยู่ด้านบน';
+    $('log').innerHTML=log.map(l=>'<div>'+l+'</div>').join('');$('log').hidden=false;
+  }
+  $('inspect').hidden=false;$('inspect').scrollTop=0;let panel=$('inspect').querySelector('.inspect-modal');if(panel)panel.scrollTop=0;syncInteractionLock();
+  $('inspect-close').focus?.({preventScroll:true});
+}
+$('inventory-open').onclick=()=>openInspect('inventory');$('history-open').onclick=()=>openInspect('history');$('inspect-close').onclick=closeInspect;
+$('inspect').onclick=e=>{if(e.target===$('inspect'))closeInspect()};
+document.onkeydown=e=>{if(e.key==='Escape'&&inspectMode)closeInspect()};
+function render(){
+  if(stage!=='game')return;let a=p(),s=stats(a),tile=B[a.pos];
+  $('turn-token').textContent='P'+a.id;$('turn-token').style.background=colorOf(a.id);$('turnTitle').textContent=a.name.toUpperCase()+"'S TURN";$('action-owner').textContent=title(a).toUpperCase();$('action-owner').style.borderLeftColor=colorOf(a.id);
+  $('round').textContent='ROUND '+R+' / '+config.rounds;
+  $('latest').textContent=log[0]||'การผจญภัยเริ่มต้น';
+  $('inventory-open').disabled=escapeReady;$('history-open').disabled=escapeReady;
+  $('phase').textContent=escapeReady?'หนีสำเร็จ · เลือกช่องปลายทางเพื่อจบเทิร์น':acted?'จบกิจกรรมแล้ว':a.engaged&&hostile(tile)?'ติดการต่อสู้ · สู้ต่อหรือเสี่ยงหนี':moved?'ทำกิจกรรมในช่องปลายทาง':'เลือกเดิน '+(a.stepLimit===1?'1':'1–'+a.stepLimit)+' ช่อง · หรือทำกิจกรรมที่เดิม';
+  
+  $('players').dataset.count=N;
+  $('players').innerHTML=P.map(q=>{let st=stats(q);return '<div class="player '+(q===a?'active':'')+'" style="--pc:'+colorOf(q.id)+'"><div class="player-head">'+token(q.id)+'<strong>'+q.icon+' '+q.name+'</strong>'+(q===a?'<span class="active-tag">เทิร์นนี้</span>':'')+'</div><progress class="'+(q.hp<st.max*.3?'low':'')+'" max="'+st.max+'" value="'+q.hp+'"></progress><div class="health-label"><span class="hp">'+q.hp+'/'+st.max+' HP</span><span>'+fmt(q.gold)+' G</span></div><div class="combat-stats"><span>ATK '+st.atk+'</span><span>DEF '+st.def+'</span></div><div class="score-stats"><span title="Glory">🏆 '+fmt(q.glory)+'</span><span title="Monster kills">⚔ '+q.kills+'</span><span class="monster-vp" title="Monster VP · คะแนนจากมอนสเตอร์">Monster VP '+fmt(q.monsterVP)+'</span><span title="Treasure count">💎 '+q.treasures.length+'</span><span title="Skill cards">🃏 '+(Number(!!q.skill)+Number(!!q.counter))+'</span></div></div>'}).join('');
+  let board=$('board');board.dataset.rows=H;board.style.gridTemplateColumns='repeat('+W+',minmax(0,1fr))';board.replaceChildren();
+  B.forEach((b,i)=>{let t=document.createElement('button');let legal=!moved&&!acted&&i!==a.pos&&dist(a.pos,i)<=a.stepLimit&&canEnter(a,i)&&(escapeReady||canLeave(a));
+    t.className='tile'+(legal?' reach':'')+(a.pos===i?' here':'');t.dataset.type=b.t;t.disabled=!legal;
+    t.title=TYPES[b.t][1]+(b.mon?' · '+b.mon.name+' · ATK '+b.mon.atk+' · DEF '+b.mon.def+' · '+b.mon.behavior:'');
+    if(b.t==='shop')t.title+=' · '+b.stock.filter(x=>!x.sold&&(x.kind!=='potion'||x.stock>0)).map(x=>x.name+' '+x.price+'G').join(' / ');
+    let m=b.mon,locked=b.t==='boss'&&eliteKills<config.seals;
+    let name=locked?'Boss 🔒':m&&m.hp>0?m.name:b.t==='dungeon'&&b.complete?'Dungeon cleared':m&&m.hp<=0?'Cleared':TYPES[b.t][1];
+    let detail=b.t==='treasure'?'สมบัติ '+chestCount(b)+'/'+CHEST_SIZE+' ใบ':m&&!locked&&m.hp>0?m.hp+'/'+m.max+' HP':b.readyAt>R?'พัก '+(b.readyAt-R)+' รอบ':'';
+    t.innerHTML='<span class="tile-icon">'+TYPES[b.t][0]+'</span><span class="tile-name">'+name+'</span>'+(detail?'<span class="tile-detail">'+detail+'</span>':'')+'<div class="tokens">'+occupants(i).map(q=>token(q.id,q===a?'board-active':'board-inactive')).join('')+'</div>';
+    t.onclick=()=>run(()=>move(i));board.append(t)
+  });
+  $('tilehelp').textContent=TYPES[tile.t][1]+(hostile(tile)?' · '+tile.mon.behavior+' · ATK '+tile.mon.atk+' DEF '+tile.mon.def:'');
+  $('seal-status').textContent='🐉 Seal '+eliteKills+'/'+config.seals+(eliteKills>=config.seals?' · Boss ✓':'');
+  $('pvp-status').textContent=pvpUnlocked()?'⚔️ PvP OPEN':'🔒 PvP · Round '+PVP_UNLOCK_ROUND;$('pvp-status').className=pvpUnlocked()?'pvp-open':'pvp-closed';
+let actions=$('actions');actions.replaceChildren();let actionCount=0;const add=(l,f,o={})=>{actionCount++;return btn(actions,l,f,o)};
+const addPvP=q=>add('PvP: '+q.name,()=>pvp(q),{cls:pvpUnlocked()?'danger':'pvp-locked',disabled:!pvpUnlocked(),mark:pvpUnlocked()?'':'🔒',desc:pvpUnlocked()?'ต่อสู้กับผู้เล่นในช่องนี้':'Unlock at Round '+PVP_UNLOCK_ROUND});
+if(escapeReady){actions.append(battleNode('div','escape-move-hint','เลือกช่องที่ไฮไลต์ · เดินออกจากช่องเดิมแล้วจบเทิร์นทันที'));actions.dataset.columns=1;return}
+if(!acted){
+ if(hostile(tile)&&!(tile.t==='dungeon'&&!a.engaged&&!moved&&a.dungeonDepth===0&&!occupants(a.pos,a).some(q=>q.engaged))){add(a.ally!==null?'ร่วมโจมตี':'ต่อสู้',()=>fight(),{cls:'primary',desc:'ต่อสู้กับ '+tile.mon.name});let q=occupants(a.pos,a)[0];if(q&&a.ally===null&&q.ally===null){add('ชวนร่วมมือ',()=>invite(q),{desc:'ชวน '+q.name+' แบ่งรางวัล'});addPvP(q);}}
+ else if(hostile(tile)){add('เข้าดันเจี้ยน',()=>fight(),{cls:'primary',desc:'ต่อสู้กับ '+tile.mon.name});let q=occupants(a.pos,a)[0];if(q){add('ชวนร่วมมือ',()=>invite(q),{desc:'ชวน '+q.name+' แบ่งรางวัล'});addPvP(q)}}
+ if(tile.t==='treasure'){let ready=chestReadyRound(tile,a),count=chestCount(tile);add('เปิดหีบ',openChest,{cls:ready>R?'chest-locked':'primary',mark:ready>R?'🔒':'',disabled:!canOpenChest(a,tile),desc:ready>R?'เปิดซ้ำได้ Round '+ready+' · เหลือ '+count+' ใบ':'เลือกสมบัติ 1 จาก '+count+' ใบ'});let q=occupants(a.pos,a)[0];if(q&&a.ally===null)addPvP(q)}
+ if(tile.t==='shop')add('ร้านค้า',shop,{cls:'primary',desc:'ซื้อ / ขาย ไอเท็ม'});
+ if(['castle','sanctuary'].includes(tile.t))add('ฟื้น HP',recover,{cls:'primary',desc:tile.t==='castle'?'ฟื้น HP เต็มจำนวน':'ฟื้น 50% ของ HP สูงสุด'});
+ if(tile.t==='mystery'&&tile.readyAt<=R)add('Mystery Event',mystery,{cls:'primary',desc:'สุ่มเหตุการณ์ปริศนา'});
+ if(!hostile(tile)&&a.ally===null)occupants(a.pos,a).forEach(q=>add('TRADE กับ '+q.name.toUpperCase(),()=>trade(q),{desc:'ทำการแลกเปลี่ยน'}));
+ if(!moved&&a.engaged&&hostile(tile))add('หนีมอนสเตอร์',attemptEscape,{cls:'secondary',disabled:!escapeDestinations(a).length,desc:escapeDestinations(a).length?'สำเร็จ '+escapeRate(tile)+'% · หนีไม่พ้นจะถูกโจมตี':'ไม่มีช่องให้หนี'});
+ if(!moved&&a.reserve.length)add('จัดอุปกรณ์',()=>manageInventory(a),{desc:'สวมอุปกรณ์สำรอง'});
+}
+add(acted?'จบเทิร์น':'ผ่านเทิร์น',endTurn,{cls:'secondary end-turn',mark:acted?'✓':'×',disabled:!acted&&(a.engaged||moved)&&hostile(tile)});
+actions.dataset.columns=actionCount<=4?actionCount:actionCount<=6?3:4;
+}
+
+function allyOf(a){return P.find(q=>q.id===a.ally)||null}
+function unlink(a){let q=allyOf(a);a.ally=null;if(q&&q.ally===a.id)q.ally=null}
+function setPos(a,i){if(a.pos!==i){unlink(a);a.pos=i;a.engaged=false;a.seen.add(i)}}
+function canLeave(a){return !a.engaged||!hostile(B[a.pos])}
+async function extract(a){let d=a.dungeonDepth;a.extracted=Math.max(a.extracted,d);a.dungeonDepth=0;a.engaged=false;let rewards=a.pending.splice(0);for(let r of rewards){if(r.item.kind==='treasure')a.treasures.push(r.item);else if(r.item.kind==='equipment')await receiveEquip(a,r.item);else await receiveSkill(a,r.item)}if(rewards.length)say(title(a)+' นำรางวัลออกจาก Dungeon สำเร็จ')}
+const escapeRate=tile=>({monster:80,elite:60,dungeon:50,boss:30}[tile.t]||80);
+function escapeDestinations(a){return B.map((_,i)=>i).filter(i=>i!==a.pos&&dist(a.pos,i)<=a.stepLimit&&canEnter(a,i))}
+function escapeWheelLabel(text,percent,angle){
+ const label=battleNode('div','escape-wheel-label',text);
+ label.append(battleNode('span','',percent+'%'));const r=27,rad=angle*Math.PI/180;
+ label.style.left=(50+Math.sin(rad)*r)+'%';label.style.top=(50-Math.cos(rad)*r)+'%';return label;
+}
+async function presentEscape(a,m,rate,roll){
+ const success=roll<rate/100,fail=100-rate,before=a.hp,max=stats(a).max;
+ await handoff(a);setOverlay(true);
+ const modal=modalTitle('หนีมอนสเตอร์','สุ่มผลการหลบหนี · '+m.name);modal.className='modal escape-modal';const context=actorContext(a,'reveal');modal.prepend(context.root);
+ const wheel=battleNode('div','escape-wheel');wheel.style.setProperty('--fail',fail+'%');
+ // The pointer and labels use the exact same angular boundaries as the CSS sectors.
+ if(fail>0)wheel.append(escapeWheelLabel('FAIL',fail,330+fail*1.8));
+ wheel.append(escapeWheelLabel('SUCCESS',rate,330+fail*3.6+rate*1.8));
+ const pointer=battleNode('div','escape-pointer');wheel.append(pointer,battleNode('div','escape-hub'));modal.append(wheel);
+ const result=battleNode('div','escape-result'),heading=battleNode('div','escape-result-title','กำลังหมุนวงล้อ…');result.append(heading);modal.append(result);
+ try{
+  // One random roll determines both the game result and the visible landing angle.
+  const fraction=success?fail/100+roll:roll-rate/100;
+  await battleWait(70);pointer.style.transform='translate(-50%,-100%) rotate('+(360*5+330+360*fraction)+'deg)';
+  await battleWait(1750);
+  result.className='escape-result '+(success?'success':'fail');heading.textContent=success?'SUCCESS · หนีสำเร็จ':'FAIL · หนีไม่สำเร็จ';
+  context.role.textContent='ผู้กดไปต่อ';context.root.dataset.mode='continue';
+  if(success){result.append(battleNode('div','escape-result-desc','เลือกเดินออกจากช่องเดิมได้อย่างเดียว จากนั้นจบเทิร์นทันที'))}
+  else{
+   const damage=Math.round(m.atk*40/(20+stats(a).def)*(a.name==='Knight'?.8:1));
+   a.hp=Math.max(0,before-damage);
+   result.append(battleNode('div','escape-result-desc',title(a)+' ถูก '+m.name+' โจมตี · เสีย '+(before-a.hp)+' HP'));
+   const hp=battleNode('div','escape-hp'),bar=battleNode('progress');bar.max=max;bar.value=a.hp;
+   hp.append(battleNode('span','escape-hp-text',before+' → '+a.hp+' / '+max+' HP'),bar);result.append(hp);
+  }
+  const next=battleNode('button','primary escape-next','P'+a.id+(success?' · เลือกช่องที่จะหนี →':' · ไปต่อ →'));modal.append(next);await battleWait(0,next);
+  return success;
+ }finally{hideOverlay()}
+}
+async function attemptEscape(){
+ const a=p(),b=B[a.pos];
+ if(moved||acted||escapeReady||!a.engaged||!hostile(b)||!escapeDestinations(a).length)return;
+ let rate=escapeRate(b);
+ if(a.counter==='Escape'){let k=await ask(a,'ใช้ Escape?',['ใช้ไพ่ · หนีสำเร็จ 100%','สุ่มหนี '+rate+'%'],1,5);if(k===0){a.counter=null;rate=100;say(title(a)+' ใช้ Escape')}}
+ let before=a.hp;
+ if(await presentEscape(a,b.mon,rate,Math.random())){escapeReady=true;say(title(a)+' หนีมอนสเตอร์สำเร็จ');return}
+ say(title(a)+' หนีไม่สำเร็จ · ถูก '+b.mon.name+' โจมตี '+(before-a.hp)+' HP');await resolveDeaths([a],null,b.mon);acted=true;moved=true;return END_AFTER_PVE;
+}
+async function move(i){
+ const a=p(),from=a.pos,b=B[from];
+ if(moved||acted||i===from||dist(from,i)>a.stepLimit||!canEnter(a,i))return;
+ if(escapeReady){
+  if(b.t==='dungeon'&&(a.pending.length||a.dungeonDepth))await extract(a);
+  setPos(a,i);escapeReady=false;moved=true;acted=true;return END_AFTER_PVE;
+ }
+ if(!canLeave(a))return;
+ if(b.t==='dungeon'&&(a.pending.length||a.dungeonDepth))await extract(a);setPos(a,i);moved=true;
+}
+async function receiveEquip(a,e){let old=a.eq[e.slot],options=['สวมใส่ '+e.name,'เก็บในช่องสำรอง','ไม่รับ'];let k=await ask(a,'ได้รับอุปกรณ์',options,2,10,'',null,null,e);if(k===2)return false;
+if(k===0){let prev=equip(a,e);if(prev){if(a.reserve.length<2)a.reserve.push(prev);else{let j=await ask(a,'ช่องสำรองเต็ม · เลือกของที่จะทิ้ง',a.reserve.map(t=>'ทิ้ง '+t.name).concat('ทิ้ง '+prev.name),2);if(j<2)a.reserve.splice(j,1,prev)}}}
+else if(a.reserve.length<2)a.reserve.push(e);else{let j=await ask(a,'ช่องสำรองเต็ม',a.reserve.map(t=>'แทน '+t.name).concat('ไม่รับ'),2);if(j<2)a.reserve.splice(j,1,e);else return false}return true}
+async function manageInventory(a){if(moved||acted||!a.reserve.length)return;let j=await ask(a,'สวมใส่อุปกรณ์สำรอง',a.reserve.map(eqLabel).concat('ยกเลิก'),a.reserve.length);if(j===a.reserve.length)return;let e=a.reserve.splice(j,1)[0],old=equip(a,e);if(old)a.reserve.push(old)}
+async function receiveSkill(a,item){let slot=item.slot,old=a[slot];if(!old){a[slot]=item.skill;return}let j=await ask(a,'พบ Skill Card หายาก',['รับ '+item.skill+' แทน '+old,'เก็บ '+old],1,10,(slot==='skill'?ACT:CNT)[item.skill]);if(j===0)a[slot]=item.skill}
+async function counterChoice(a,allowed,heading){if(!allowed.includes(a.counter))return null;let card=a.counter,k=await ask(a,heading,['ใช้ '+card+' · '+CNT[card],'ไม่ใช้'],1,5);if(k===0){a.counter=null;say(title(a)+' ใช้ '+card);return card}return null}
+async function getActiveTarget(a,label){let qs=P.filter(q=>q!==a&&a.ally!==q.id);if(!qs.length)return null;let k=await ask(a,label,qs.map(title).concat('ยกเลิก'),qs.length);return qs[k]||null}
+function canSwap(a,q){return !a.pending.length&&!q.pending.length&&B[a.pos].t!=='dungeon'&&B[q.pos].t!=='dungeon'&&a.pos!==q.pos&&(B[q.pos].t!=='boss'||eliteKills>=config.seals)&&(B[a.pos].t!=='boss'||eliteKills>=config.seals)&&occupants(q.pos,q).filter(z=>z!==a).length+1<=capacity(B[q.pos])&&occupants(a.pos,a).filter(z=>z!==q).length+1<=capacity(B[a.pos])}
+async function useActive(a){if(!canUseActive(a))return;let card=a.skill;
+if(card==='Berserk'){a.skill=null;a.boost=1.5;prepUsed=true;say(title(a)+' ใช้ Berserk');return}
+if(card==='Teleport'){let all=B.map((_,i)=>i).filter(i=>i!==a.pos&&canEnter(a,i));if(!all.length)return;let j=await ask(a,'Teleport · เลือกปลายทาง',all.map(i=>TYPES[B[i].t][1]+' · ช่อง '+(i+1)).concat('ยกเลิก'),all.length);if(j===all.length)return;a.skill=null;prepUsed=true;if(B[a.pos].t==='dungeon')await extract(a);setPos(a,all[j]);moved=true;say(title(a)+' ใช้ Teleport');return}
+let q=await getActiveTarget(a,card+' · เลือกเป้าหมาย');if(!q)return;if(card==='Swap'&&!canSwap(a,q)){say('Swap ใช้ไม่ได้กับตำแหน่งหรือสถานะปัจจุบัน');return}
+a.skill=null;prepUsed=true;say(title(a)+' ใช้ '+card+' กับ '+title(q));let allowed=['Mirror','Nullify'];if(card==='Swap')allowed=['Nullify','Anchor'];if(card==='Robbery')allowed.push('Anti-Theft');let c=await counterChoice(q,allowed,'ถูก '+card+' จาก '+title(a));if(c&&c!=='Mirror')return;let source=c==='Mirror'?q:a,target=c==='Mirror'?a:q;
+switch(card){case 'Swap':{let i=a.pos,j=q.pos;setPos(a,j);setPos(q,i);a.engaged=hostile(B[j]);q.engaged=hostile(B[i]);moved=true;break}case 'Curse':target.curse=true;break;case 'Freeze':target.freeze=true;break;case 'Disarm':target.disarm=true;break;case 'Robbery':{let g=Math.min(150,Math.floor(target.gold*.15));target.gold-=g;source.gold+=g;say('Gold ถูกโอน '+g+' G');break}}
+}
+function mult(c,d){return c===d?(c==='Guard'?0:1):win[c]===d?1.5:.25}
+function damage(a,b,c,d,isPve=false){let player=!!a.base,targetPlayer=!!b.base,as=player?stats(a):a,bs=targetPlayer?stats(b):b;let atk=as.atk;if(player&&a.disarm)atk=a.base.atk;let def=bs.def;if(player&&a.name==='Mage')def*=.7;let m=mult(c,d)*(player?a.boost*(a.curse?.7:1):1)*(player&&isPve&&a.name==='Ranger'?1.25:1)*(targetPlayer&&b.name==='Knight'?.8:1);return Math.round(atk*40/(20+def)*m)}
+function clearClash(a){a.boost=1;a.curse=false;a.disarm=false}
+async function applyRevenge(a,target,loss){if(loss<=0||a.counter!=='Revenge')return;let card=await counterChoice(a,['Revenge'],'ได้รับ '+loss+' damage · Revenge?');if(card)target.hp-=Math.round(loss*.5)}
+async function resolveDeaths(players,killers=null,monster=null){
+ // Each player gets only one lethal response in this clash. Last Stand can produce an additional death.
+ let resolved=new Set(),fallen=[];let other=a=>killers?.get(a)||monster;
+ for(let pass=0;pass<players.length+1;pass++){let found=false;for(let a of players){if(a.hp>0||resolved.has(a))continue;found=true;resolved.add(a);let c=await counterChoice(a,['Rebirth','Last Stand'],'HP หมด · ใช้ไพ่รอดชีวิต?');if(c==='Rebirth')a.hp=Math.ceil(stats(a).max*.3);else if(c==='Last Stand'){a.hp=1;let target=other(a);if(target)target.hp-=Math.round(a.base.atk*.5)}else fallen.push(a)}if(!found)break}
+ // A later Last Stand could KO a player who already used a survival counter.
+ for(let a of players)if(a.hp<=0&&!fallen.includes(a))fallen.push(a);
+ let losses=new Map();for(let a of fallen){let loss=Math.floor(a.gold*.2);losses.set(a,loss);a.gold-=loss;a.deaths++;unlink(a);a.pos=0;a.seen.add(0);a.engaged=false;a.hp=stats(a).max;a.dungeonDepth=0;for(let r of a.pending)restoreTreasure(r.item);a.pending=[];clearClash(a);say(title(a)+' ตาย · เสีย '+loss+' G และกลับ Castle')}
+ for(let a of fallen){let k=killers?.get(a);if(k&&!fallen.includes(k)){k.pvpKills++;let share=k.name==='Thief'?.75:.5;let gold=Math.floor(losses.get(a)*share);let c=await counterChoice(a,['Anti-Theft'],'ป้องกันการแย่ง Gold และสมบัติหลัง PvP?');if(c){continue}k.gold+=gold;say(title(k)+' ได้ '+gold+' G จาก PvP');await blindLoot(k,a)}}
+ return fallen;
+}
+async function blindLoot(w,l){if(!l.treasures.length)return;let order=shuffle(l.treasures);let i=await ask(w,'Blind Loot · เลือกสมบัติ 1 ใบ',order.map((_,i)=>'🂠 ใบที่ '+(i+1)).concat('ไม่หยิบ'),order.length,10,'ไม่เปิดเผยรายละเอียดของสมบัติก่อนเลือก');if(i<order.length){let t=order[i];l.treasures=l.treasures.filter(v=>v.id!==t.id);w.treasures.push(t);say(title(w)+' หยิบสมบัติ 1 ชิ้น')}}
+async function invite(q){let a=p(),b=B[a.pos];if(acted||a.pos!==q.pos||!hostile(b)||a.ally!==null||q.ally!==null)return;moved=true;let k=await ask(q,title(a)+' ชวนร่วมมือ',['ตกลง','ปฏิเสธ'],1,5,'แบ่งรางวัลเท่ากัน · ไม่สามารถโจมตีกันระหว่างร่วมมือ');if(k===0){a.ally=q.id;q.ally=a.id;a.engaged=q.engaged=true;say(title(a)+' และ '+title(q)+' เป็นพันธมิตร');return await fight()}else{say(title(q)+' ปฏิเสธพันธมิตร');acted=true}}
+
+async function pvp(q){let a=p(),b=B[a.pos];if(!pvpUnlocked()||acted||a.pos!==q.pos||a.ally!==null||q.ally!==null||!combatTile(b)||b.t==='boss'&&eliteKills<config.seals)return;a.initiated++;moved=true;
+let match={kind:'PvP',left:[a],right:[q]},before=battleSnapshot(match);
+let c=CMDS[await ask(a,'PvP · '+title(q),CMDS,1,10,'เลือกคำสั่งลับ',match)];let d=CMDS[await ask(q,'ถูกท้าสู้โดย '+title(a),CMDS,1,10,'เลือกคำสั่งลับ',match)];
+let x=damage(a,q,c,d),y=damage(q,a,d,c);clearClash(a);clearClash(q);q.hp-=x;a.hp-=y;say(title(a)+' '+c+' vs '+d+' '+title(q)+' · DMG '+x+'/'+y);
+let afterHit=battleSnapshot(match);await presentClash(match,before,new Map([[a,c],[q,d]]),afterHit);
+await applyRevenge(a,q,y);await applyRevenge(q,a,x);let fallen=await resolveDeaths([a,q],new Map([[a,q],[q,a]]));await presentAftermath(match,afterHit,fallen);acted=true}
+function drawMonsterCommand(m){return weighted(CMDS,m.weights)}
+async function fight(forced=null){let a=p(),b=B[a.pos],m=b.mon;if(acted||!hostile(b))return;moved=true;a.engaged=true;let q=allyOf(a);if(q&&q.pos!==a.pos){unlink(a);q=null}let party=q?[a,q]:[a];if(b.t==='dungeon')party.forEach(t=>{t.engaged=true});
+let match={kind:q?'CO-OP':'PvE',left:party,right:[m],monsterIcon:TYPES[b.t][0]},before=battleSnapshot(match);
+let orders=new Map();orders.set(a,forced||CMDS[await ask(a,'ต่อสู้ · '+m.name,CMDS,1,10,'HP '+m.hp+'/'+m.max+' · '+m.behavior,match)]);if(q)orders.set(q,CMDS[await ask(q,'โจมตีร่วมกัน · '+m.name,CMDS,1,10,'HP '+m.hp+'/'+m.max,match)]);
+let cmd=drawMonsterCommand(m),target=m.target==='all'?party:[m.target==='owner'?a:m.target==='weak'?party.reduce((a,b)=>a.hp<=b.hp?a:b):rand(party)],damageTotal=0,losses=new Map();
+for(let t of party){damageTotal+=damage(t,m,orders.get(t),cmd,true);let v=target.includes(t)?damage(m,t,cmd,orders.get(t)):0;t.hp-=v;losses.set(t,v);clearClash(t)}m.hp=Math.max(0,m.hp-damageTotal);say(party.map(title).join(' + ')+' vs '+m.name+' ('+cmd+') · DMG '+damageTotal+' / เสีย HP '+party.map(t=>losses.get(t)).join('/'));
+let afterHit=battleSnapshot(match);let lines=await presentClash(match,before,new Map([...orders,[m,cmd]]),afterHit,m.hp<=0);
+for(let t of party)await applyRevenge(t,m,losses.get(t));let fallen=await resolveDeaths(party,null,m);let aftermath=await presentAftermath(match,afterHit,fallen,m.hp<=0);if(m.hp<=0){m.hp=0;await monsterReward(b,party.filter(t=>!fallen.includes(t)),party.length,{match,snapshot:battleSnapshot(match,fallen),lines:[...lines,...aftermath]});party.forEach(t=>{if(!fallen.includes(t)&&b.t!=='dungeon'){t.engaged=false;unlink(t)}})}acted=true;return END_AFTER_PVE}
+async function monsterReward(b,survivors,partySize,victory=null){let {t,floor:f}=b,g=t==='monster'?rnd(80,120):t==='elite'?rnd(200,300):t==='boss'?800:[0,150,250,400][f],v=t==='monster'?3:t==='elite'?7:t==='boss'?15:[0,4,6,8][f],gl=t==='monster'?0:t==='elite'?1:t==='boss'?4:f;
+say(b.mon.name+' ถูกกำจัด');let rewards=[];for(let a of survivors){let reward={player:a,gold:g/partySize,monsterVP:v/partySize,glory:gl/partySize};a.gold+=reward.gold;a.monsterVP+=reward.monsterVP;a.glory+=reward.glory;rewards.push(reward);a.kills++;if(t==='boss')a.bossKills++;if(t==='dungeon')a.dungeonDepth=Math.max(a.dungeonDepth,f)}
+if(victory)await presentVictory(victory,rewards,t);
+if(t==='monster'){b.readyAt=R+2;if(survivors.length&&Math.random()<.18)await receiveEquip(rand(survivors),equipment(rand(slots),1,rand(C).name))}
+if(t==='elite'){eliteKills++;if(eliteKills===config.seals)say('Ancient Seal ถูกทำลาย! World Boss ปรากฏ');if(survivors.length&&Math.random()<.65)await receiveEquip(rand(survivors),equipment(rand(slots),weighted([2,3],[80,20]),rand(C).name))}
+if(t==='boss'){b.complete=true;if(survivors.length){let winner=rand(survivors);await receiveEquip(winner,equipment('Weapon',4,rand(C).name));winner.treasures.push(claimTreasure(drawTreasures(1)[0]))}}
+if(t==='dungeon'){let owner=survivors.length?rand(survivors):null;for(let a of survivors){a.pending.push({item:equipment(rand(slots),f+1,rand(C).name)});if(f>=2&&a===owner)a.pending.push({item:claimTreasure(drawTreasures(1)[0])})}
+if(owner&&Math.random()<[0,.05,.1,.2][f]){let slot=rand(['skill','counter']);owner.pending.push({item:{kind:'skill',slot,skill:rand(Object.keys(slot==='skill'?ACT:CNT))}});say('พบ Scroll หายากใน Dungeon')}
+if(f===3){b.complete=true;for(let a of survivors){await extract(a);unlink(a)}return}
+b.floor++;b.mon=mon(f===1?'Guardian':'Abyss');if(!survivors.length)return;
+let decisions=[];for(let a of survivors)decisions.push(await ask(a,'Dungeon ชั้น '+f+' ผ่านแล้ว',['ลงชั้น '+(f+1),'ออกพร้อมรางวัล'],1,10,'HP '+a.hp+'/'+stats(a).max+' · ของที่ยังไม่ได้นำออกมีความเสี่ยง'));
+if(decisions.every(x=>x===0)){for(let a of survivors)a.engaged=true;say('ลงลึกต่อสู่ชั้น '+(f+1))}
+else for(let a of survivors){await extract(a);unlink(a)}
+}}
+function chestCardBack(card,index,returned=false){
+ card.replaceChildren();card.className='chest-card chest-back'+(returned?' chest-return':'');card.dataset.face='back';
+ card.setAttribute?.('aria-label','การ์ดคว่ำใบที่ '+(index+1));
+ card.append(battleNode('span','chest-card-symbol','✦'),battleNode('span','chest-card-type','TREASURE'),battleNode('span','chest-card-number','ใบที่ '+(index+1)));
+}
+function chestCardFace(card,t,selected){
+ card.replaceChildren();card.className='chest-card chest-face chest-flip '+t.rarity.toLowerCase()+(selected?' chosen':' unchosen');card.dataset.face='front';card.dataset.selected=String(selected);
+ card.setAttribute?.('aria-label',t.name+' · '+(selected?'ได้รับ':'ไม่ได้รับ'));
+ card.append(battleNode('span','chest-card-type',t.rarity.toUpperCase()),battleNode('span','chest-card-symbol',t.rarity==='Legendary'?'👑':'💎'),battleNode('strong','chest-card-name',t.name),battleNode('span','chest-card-vp',t.v+' VP'));
+ if(t.set)card.append(battleNode('span','chest-card-set',t.set+' Set'));
+ card.append(battleNode('span','chest-card-result',selected?'✓ ได้รับสมบัติ':'ไม่ได้รับ'));
+}
+async function presentChest(a,choices,claim){
+ await handoff(a);setOverlay(true);
+ const m=modalTitle('เปิดหีบสมบัติ',choices.length===1?'สมบัติเหลือใบสุดท้าย · กดการ์ดเพื่อเปิด':'เลือกการ์ดคว่ำ 1 ใบจาก '+choices.length+' ใบ');m.className='modal chest-modal';const context=actorContext(a,'choice');m.prepend(context.root);
+ const cards=battleNode('div','chest-cards'),status=battleNode('div','chest-status','เลือกได้เพียง 1 ใบ'),buttons=choices.map((_,i)=>{
+  const card=battleNode('button','chest-card');chestCardBack(card,i);cards.append(card);return card;
+ });cards.dataset.count=choices.length;m.append(cards,status);
+ try{
+  const selected=await new Promise(resolve=>{
+   let locked=false;
+   buttons.forEach((b,i)=>b.onclick=()=>{if(locked)return;locked=true;buttons.forEach(btn=>{btn.disabled=true});b.className+=' chest-picked';resolve(i)})
+  });
+  context.role.textContent='กำลังเปิดสมบัติ · รอสักครู่';context.root.dataset.mode='reveal';status.textContent='กำลังเปิดการ์ดใบที่ '+(selected+1)+'…';
+  await battleWait(240);chestCardFace(buttons[selected],choices[selected],true);claim(selected);
+  status.textContent='ได้รับ '+choices[selected].name+' · '+choices[selected].v+' VP';status.className='chest-status chest-reward';
+  await battleWait(520);
+  const others=buttons.map((b,i)=>({b,i})).filter(x=>x.i!==selected);
+  if(others.length){
+   for(const {b,i} of others)chestCardFace(b,choices[i],false);
+   await battleWait(900);
+   for(const {b} of others)b.className+=' chest-fold';
+   await battleWait(310);
+   for(const {b,i} of others)chestCardBack(b,i,true);
+   await battleWait(310);
+  }
+  context.role.textContent='ผู้กดไปต่อ';context.root.dataset.mode='continue';
+  const next=battleNode('button','primary chest-next','P'+a.id+' · ไปต่อ →');m.append(next);next.focus?.();await battleWait(0,next);
+  return selected;
+ }finally{hideOverlay()}
+}
+async function openChest(){
+ const a=p(),old=a.pos,b=B[old];if(!canOpenChest(a,b))return;
+ // Stock is determined once at the initial opening. Reserve all unique cards
+ // immediately so unused chest cards cannot also drop from another source.
+ if(!b.chestCards)b.chestCards=drawTreasures(CHEST_SIZE).map(claimTreasure);
+ const choices=[...b.chestCards];let awarded=false;
+ const claim=k=>{
+  if(awarded||!Number.isInteger(k)||k<0||k>=choices.length)return;
+  const selected=choices[k],index=b.chestCards.indexOf(selected);if(index<0)return;
+  awarded=true;b.chestCards.splice(index,1);a.treasures.push(selected);
+  b.chestReady[a.id]=R+CHEST_PLAYER_COOLDOWN;
+  say(title(a)+' ได้สมบัติ 1 ชิ้น · เหลือ '+b.chestCards.length+' ใบในหีบ');
+  if(b.chestCards.length===0){chestResp.push({old,round:R+3});B[old]=createTile('empty');say('หีบสมบัติหมดแล้ว · หีบใหม่จะปรากฏในอีก 3 รอบ')}
+  acted=true;moved=true;
+ };
+ const selected=await presentChest(a,choices,claim);
+ claim(selected);
+}
+function recover(){let a=p(),b=B[a.pos];if(acted||!['castle','sanctuary'].includes(b.t))return;let max=stats(a).max;a.hp=b.t==='castle'?max:Math.min(max,a.hp+Math.ceil(max*.5));acted=true;moved=true}
+const MYSTERY_EVENTS={
+ lucky:{name:'พบถุงเงิน',icon:'💰'},
+ loss:{name:'เงินหาย',icon:'🪙'},
+ heal:{name:'พลังบำบัด',icon:'💚'},
+ door:{name:'The Forbidden Door',icon:'🚪'},
+ deal:{name:'Dark Deal',icon:'📜'},
+ altar:{name:'Ancient Altar',icon:'🗿'},
+ bridge:{name:'ช่วยชาวบ้านซ่อมสะพาน',icon:'🌉'}
+};
+function eventStats(a){return {hp:clamp(a.hp,0,stats(a).max),max:stats(a).max,gold:a.gold,glory:a.glory,treasures:a.treasures.length}}
+function eventEffect(label,from,to,unit,max=null){
+ const diff=to-from,sign=diff>0?'+':diff<0?'−':'';
+ const card=battleNode('div','event-effect '+(diff>0?'positive':diff<0?'negative':''));
+ card.append(battleNode('div','event-effect-label',label),battleNode('div','event-effect-value',sign+fmt(Math.abs(diff))+' '+unit),battleNode('div','event-effect-detail',fmt(from)+' → '+fmt(to)+(max!==null?' / '+fmt(max):'')+' '+unit));return card;
+}
+async function presentMystery(a,e,before,impact,note,fallen){
+ await handoff(a);setOverlay(true);
+ const event=MYSTERY_EVENTS[e],modal=modalTitle('','');modal.className='modal event-modal';modal.replaceChildren();
+ const context=actorContext(a,'choice');context.role.textContent='ผู้กดไปต่อ';context.root.dataset.mode='continue';
+ modal.append(context.root,battleNode('div','event-symbol',event.icon),battleNode('h2','',event.name),battleNode('div','event-description',note));
+ const effects=battleNode('div','event-effects');
+ if(impact.gold!==before.gold||e==='loss')effects.append(eventEffect('GOLD',before.gold,impact.gold,'G'));
+ if(impact.hp!==before.hp||e==='heal')effects.append(eventEffect('HP',before.hp,impact.hp,'HP',impact.max));
+ if(impact.glory!==before.glory)effects.append(eventEffect('GLORY',before.glory,impact.glory,'Glory'));
+ for(const t of a.treasures.slice(before.treasures)){
+  const item=battleNode('div','event-effect event-treasure');item.append(battleNode('div','event-effect-label','ได้รับสมบัติ · ข้อมูลส่วนตัว'),battleNode('div','event-effect-value',t.name),battleNode('div','event-effect-detail',t.v+' VP'+(t.set?' · '+t.set+' Set':'')+' · '+t.rarity));effects.append(item);
+ }
+ if(!effects.children.length)effects.append(battleNode('div','event-nochange','ไม่มีการเปลี่ยนแปลงทรัพยากร'));
+ modal.append(effects);
+ if(fallen.includes(a)){
+  const aftermath=battleNode('div','event-aftermath');aftermath.append(battleNode('strong','','พ่ายแพ้ · กลับ Castle'),battleNode('div','','ค่าปรับจากการพ่ายแพ้ −'+fmt(impact.gold-a.gold)+' G · เงินคงเหลือ '+fmt(a.gold)+' G'),battleNode('div','','HP ฟื้นเป็น '+a.hp+'/'+stats(a).max));modal.append(aftermath);
+ }else if(a.hp!==impact.hp){
+  const aftermath=battleNode('div','event-aftermath');aftermath.append(battleNode('strong','','รอดชีวิตจาก Counter'),battleNode('div','','HP '+impact.hp+' → '+a.hp+' / '+stats(a).max));modal.append(aftermath);
+ }
+ const next=battleNode('button','primary event-next','P'+a.id+' · ไปต่อ →');modal.append(next);
+ try{await battleWait(0,next)}finally{hideOverlay()}
+}
+async function mystery(){
+ const a=p(),b=B[a.pos];if(acted||b.t!=='mystery'||b.readyAt>R)return;
+ b.readyAt=R+2;moved=true;const before=eventStats(a);
+ const e=Math.random()<.3?rand(['lucky','loss','heal']):rand(['door','deal','altar','bridge']);
+ let note='';
+ switch(e){
+  case 'lucky':a.gold+=100;note='คุณพบถุงเงินระหว่างการเดินทาง';break;
+  case 'loss':a.gold=Math.max(0,a.gold-80);note=before.gold>0?'คุณทำเงินหายระหว่างการเดินทาง':'ไม่มีเงินให้สูญเสีย';break;
+  case 'heal':a.hp=Math.min(stats(a).max,a.hp+25);note=a.hp>before.hp?'คุณได้รับพลังฟื้นฟู':'HP เต็มอยู่แล้ว';break;
+  case 'door':{
+   const k=await ask(a,'The Forbidden Door',['เปิดประตู · อาจพบสมบัติหรือเสีย HP','เดินจากไป'],1);
+   if(k===0){if(Math.random()<.6){a.treasures.push(claimTreasure(drawTreasures(1)[0]));a.glory+=1;note='เปิดประตูพบสมบัติและได้รับ Glory'}else{a.hp-=25;note='เปิดประตูแล้วติดกับดัก'}}else note='คุณเลือกเดินจากไปโดยไม่เปิดประตู';
+   break;
+  }
+  case 'deal':{
+   const k=await ask(a,'Dark Deal',['จ่าย 100 G เพื่อรับ 3 Glory','ปฏิเสธ'],1);
+   if(k===0){if(a.gold>=100){a.gold-=100;a.glory+=3;note='ข้อตกลงสำเร็จ'}else note='Gold ไม่พอ · ไม่สามารถทำข้อตกลงได้'}else note='คุณปฏิเสธข้อตกลง';
+   break;
+  }
+  case 'altar':{
+   const k=await ask(a,'Ancient Altar',['สละ 15 HP เพื่อรับ 2 Glory','ไม่สละ'],1);
+   if(k===0){a.hp-=15;a.glory+=2;note='คุณสละพลังชีวิตให้แท่นบูชา'}else note='คุณเลือกไม่สละ HP';
+   break;
+  }
+  case 'bridge':{
+   const k=await ask(a,'ช่วยชาวบ้านซ่อมสะพาน',['จ่าย 50 G · รับ 2 Glory','ไม่ช่วย'],1);
+   if(k===0){if(a.gold>=50){a.gold-=50;a.glory+=2;note='คุณช่วยชาวบ้านซ่อมสะพานสำเร็จ'}else note='Gold ไม่พอ · ไม่สามารถช่วยได้'}else note='คุณเลือกไม่ช่วยซ่อมสะพาน';
+   break;
+  }
+ }
+ const impact=eventStats(a);
+ const changes=[['G',impact.gold-before.gold],['HP',impact.hp-before.hp],['Glory',impact.glory-before.glory]].filter(([,v])=>v!==0).map(([unit,v])=>(v>0?'+':'')+fmt(v)+' '+unit);
+ if(impact.treasures>before.treasures)changes.push('ได้รับสมบัติ '+(impact.treasures-before.treasures)+' ชิ้น');
+ say(title(a)+' · '+MYSTERY_EVENTS[e].name+' · '+note+(changes.length?' · '+changes.join(' / '):''));
+ const fallen=await resolveDeaths([a]);acted=true;
+ await presentMystery(a,e,before,impact,note,fallen);
+}
+async function shop(){let a=p(),b=B[a.pos];if(acted||b.t!=='shop')return;moved=true;let traded=false;for(let loop=0;loop<8;loop++){let stock=b.stock.filter(t=>t.kind==='potion'?t.stock>0:!t.sold);let buy=stock.map(t=>({t,cost:Math.round(t.price*(a.name==='Merchant'?.75:1))}));let sale=a.reserve.map(t=>({t,price:Math.floor(t.price*.5)}));let options=[...buy.map(({t,cost})=>'ซื้อ '+(t.kind==='potion'?t.name+' (+30 HP) · เหลือ '+t.stock:eqLabel(t))+' · '+cost+' G'),...sale.map(({t,price})=>'ขาย '+t.name+' · '+price+' G'),'ออกจากร้าน'];let j=await ask(a,'ร้านค้า · '+fmt(a.gold)+' G',options,options.length-1,10,'',null,{buy,sale});
+if(j===options.length-1)break;
+if(j<buy.length){let {t,cost}=buy[j];if(a.gold<cost||t.kind==='potion'&&a.potions>=2){say('ซื้อไม่ได้ · Gold หรือพื้นที่ไม่พอ');continue}if(t.kind==='potion'){a.gold-=cost;a.potions++;t.stock--;traded=true}else if(await receiveEquip(a,{...t,sold:false})){a.gold-=cost;t.sold=true;traded=true}}else{let {t,price}=sale[j-buy.length];a.reserve=a.reserve.filter(x=>x.id!==t.id);a.gold+=price;traded=true}}
+if(traded)say(title(a)+' ซื้อขายที่ร้านค้า');acted=true}
+function tradables(a){return [...a.treasures,...a.reserve]}
+function tradeItemLabel(t){return t.kind==='treasure'?treasureLabel(t):eqLabel(t)}
+function addItem(a,t){if(!t)return;if(t.kind==='treasure')a.treasures.push(t);else a.reserve.push(t)}
+function removeItem(a,t){if(!t)return;if(t.kind==='treasure')a.treasures=a.treasures.filter(v=>v.id!==t.id);else a.reserve=a.reserve.filter(v=>v.id!==t.id)}
+async function askTradeOffer(a,heading,desc=''){await handoff(a);return new Promise(resolve=>{setOverlay(true);let m=modalTitle(heading,desc,a,'choice',a!==p());let items=tradables(a),label=document.createElement('label');label.textContent='สิ่งของที่เสนอ (สมบัติหรืออุปกรณ์สำรอง)';let sel=document.createElement('select');sel.add(new Option('ไม่เสนอไอเท็ม','-1'));items.forEach((t,i)=>sel.add(new Option(tradeItemLabel(t),String(i))));let gl=document.createElement('label');gl.textContent='เงินที่เสนอ (0–'+Math.floor(a.gold)+' G)';let inp=document.createElement('input');inp.type='number';inp.min=0;inp.max=Math.floor(a.gold);inp.step=1;inp.value=0;m.append(label,sel,gl,inp);let done=false;function finish(v){if(done)return;done=true;hideOverlay();resolve(v)}let ok=document.createElement('button');ok.className='primary';ok.textContent='เสนอ';ok.onclick=()=>finish({item:items[Number(sel.value)]||null,gold:clamp(Math.floor(Number(inp.value)||0),0,Math.floor(a.gold))});let cancel=document.createElement('button');cancel.textContent='ยกเลิก';cancel.onclick=()=>finish(null);m.append(ok,cancel);})}
+async function trade(q){let a=p();if(acted||a.pos!==q.pos||hostile(B[a.pos]))return;moved=true;let x=await askTradeOffer(a,'ข้อเสนอถึง '+title(q));if(!x){acted=true;return}let y=await askTradeOffer(q,'ข้อเสนอจาก '+title(a),'ได้รับข้อเสนอ: '+(x.item?tradeItemLabel(x.item):'ไม่มีไอเท็ม')+' + '+x.gold+' G · เสนอสิ่งตอบแทน');if(!y){acted=true;say('Trade ถูกยกเลิก');return}
+let k=await ask(a,'ยืนยันแลกเปลี่ยน',['ยืนยัน','ยกเลิก'],1,10,'จ่าย '+(x.item?tradeItemLabel(x.item):'ไม่มีไอเท็ม')+' + '+x.gold+' G / ได้ '+(y.item?tradeItemLabel(y.item):'ไม่มีไอเท็ม')+' + '+y.gold+' G');let room=(a,tout,tin)=>a.reserve.length-(tout?.kind==='equipment'?1:0)+(tin?.kind==='equipment'?1:0)<=2;
+if(k===0&&room(a,x.item,y.item)&&room(q,y.item,x.item)&&(x.item||y.item||x.gold||y.gold)){removeItem(a,x.item);removeItem(q,y.item);addItem(a,y.item);addItem(q,x.item);a.gold+=y.gold-x.gold;q.gold+=x.gold-y.gold;a.trades++;q.trades++;say(title(a)+' และ '+title(q)+' แลกเปลี่ยนสำเร็จ')}else say('Trade ถูกยกเลิกหรือช่องสำรองเต็ม');acted=true}
+function roundRefresh(){B.forEach(b=>{if(b.t==='monster'&&b.readyAt&&b.readyAt<=R){b.mon=mon(rand(['Goblin','Wolf']));b.readyAt=0}if(b.t==='shop'&&(R-1)%3===0)b.stock=newStock()});for(let e of [...chestResp])if(e.round<=R){let possible=B.map((b,i)=>i).filter(i=>B[i].t==='empty'&&i!==e.old&&!occupants(i).length);if(possible.length){let i=rand(possible);B[i]=createTile('treasure');chestResp=chestResp.filter(t=>t!==e);say('หีบสมบัติใหม่ปรากฏที่ช่อง '+(i+1))}}}
+async function presentPvpUnlock(){
+ setOverlay(true);
+ const m=modalTitle('','');m.className='modal pvp-unlock-modal';m.replaceChildren();
+ const emblem=battleNode('div','pvp-unlock-emblem','⚔️'),next=battleNode('button','primary pvp-unlock-next','เริ่ม Round '+PVP_UNLOCK_ROUND+' →');
+ m.append(battleNode('div','pvp-unlock-round','ROUND '+PVP_UNLOCK_ROUND+' / '+config.rounds),emblem,battleNode('div','pvp-unlock-title','PVP UNLOCKED'),battleNode('h2','pvp-unlock-heading','การคุ้มครองผู้กล้าสิ้นสุดลงแล้ว'),battleNode('div','pvp-unlock-desc','นับจากนี้ผู้เล่นสามารถท้าสู้กันได้เมื่ออยู่ในช่องเดียวกันที่รองรับ PvP'),next);
+ next.focus?.();
+ try{await battleWait(0,next)}finally{hideOverlay()}
+}
+async function endTurn(force=false){
+ let a=p();if(!acted&&(a.engaged||moved)&&hostile(B[a.pos])&&!force)return;
+ I++;
+ if(I===N){
+  I=0;R++;if(R>config.rounds){finish();return}
+  roundRefresh();
+  // Only the single transition into round 3 announces the public unlock.
+  if(R===PVP_UNLOCK_ROUND){busy=true;say('⚔️ PvP ปลดล็อกแล้ว · สามารถท้าสู้ผู้เล่นคนอื่นได้');await presentPvpUnlock()}
+ }
+ await beginTurn();
+}
+function computeScores(){return P.map(a=>{let success=a.mission.test(a),m=a.mission.legend?0:success?a.mission.vp:0,values=[Math.floor(a.gold/100),a.glory,a.monsterVP,treasureVP(a),m];return {a,values,total:values.reduce((a,b)=>a+b,0),special:!!a.mission.legend&&success,success}})}
+function compare(a,b){return Number(b.special)-Number(a.special)||b.total-a.total||b.values[4]-a.values[4]||b.values[3]-a.values[3]||b.values[1]-a.values[1]||b.values[2]-a.values[2]||b.a.gold-a.a.gold}
+function finish(){stage='result';closeInspect();hideOverlay();P.forEach(a=>{for(let r of a.pending)restoreTreasure(r.item);a.pending=[]});$('game').hidden=true;$('result').hidden=false;finishedScores=computeScores();reveal=0;renderReveal()}
+const SCORE_CATS=['Gold','Glory','Monster','Treasure','Mission'];
+const hasLegendaryMission=()=>finishedScores.some(s=>s.a.mission.legend);
+const missionUnlocked=(s,step)=>step>=5&&(!s.a.mission.legend||step>=6);
+const visibleTotal=(s,step)=>s.values.slice(0,Math.min(step,5)).reduce((x,y)=>x+y,0);
+function resultRank(step){return [...finishedScores].sort(step>=6?compare:(a,b)=>visibleTotal(b,step)-visibleTotal(a,step))}
+function finalWinners(){let rank=resultRank(7);return rank.filter(s=>compare(rank[0],s)===0)}
+function scoreTableMarkup(step){
+ const rank=resultRank(step),max=Math.max(1,...rank.map(s=>visibleTotal(s,step)));
+ return '<table class="summary"><thead><tr><th>ผู้เล่น</th>'+SCORE_CATS.map(c=>'<th>'+c+'</th>').join('')+'<th>Total</th></tr></thead><tbody>'+rank.map(s=>{
+  const total=visibleTotal(s,step);
+  return '<tr><td>'+s.a.icon+' '+title(s.a)+'<div class="scorebar"><div style="width:'+total/max*100+'%;background:'+colorOf(s.a.id)+'"></div></div>'+
+   (missionUnlocked(s,step)?'<small>'+s.a.mission.name+' · '+(s.success?'สำเร็จ':'ไม่สำเร็จ')+'</small>':'')+(step>=6&&s.special?'<br>👑 Special Victory':'')+'</td>'+
+   s.values.map((v,i)=>'<td>'+(step>i?fmt(v):'?')+'</td>').join('')+'<td><b>'+(step?fmt(total):'?')+'</b></td></tr>'
+ }).join('')+'</tbody></table>';
+}
+function resultMissionFace(card,score,animate=false){
+ const a=score.a,data=introDeck(a)[2];
+ revealIntroCard(card,data);card.className+=' final-mission-card'+(animate?' flip-now':'');
+ const status=battleNode('div','final-mission-status '+(score.success?'success':'fail'));
+ status.append(battleNode('span','',score.success?'✓ สำเร็จ':'✕ ไม่สำเร็จ'),battleNode('strong','',score.special?'👑 Special Victory':fmt(score.values[4])+' VP'));card.append(status);
+ card.dataset.revealed='true';card.dataset.success=String(score.success);
+}
+function finalMissionCards(step,previous){
+ const section=battleNode('section','final-missions'),grid=battleNode('div','final-mission-grid'),pending=[];
+ section.append(battleNode('h3','',step===6?'เปิดเผย Legendary Mission':'Secret Mission'),grid);
+ for(const score of [...finishedScores].sort((a,b)=>a.a.id-b.a.id)){
+  const a=score.a,wrap=battleNode('div','final-mission-player'),owner=battleNode('div','final-mission-owner'),chip=battleNode('span','token','P'+a.id);chip.style.background=colorOf(a.id);owner.append(chip,battleNode('span','',a.name.toUpperCase()));
+  let card=introCardBack('SECRET MISSION');card.className+=' final-mission-card';card.dataset.player=a.id;card.dataset.revealed='false';
+  if(missionUnlocked(score,step)){
+   if(previous!==null&&!missionUnlocked(score,previous))pending.push({card,score});else resultMissionFace(card,score)
+  }
+  wrap.append(owner,card);grid.append(wrap);
+ }
+ return {section,pending}
+}
+async function presentWinner(){
+ const winners=finalWinners();if(!winners.length)return;
+ const shared=winners.length>1,special=winners[0].special;
+ setOverlay(true);$('result').inert=true;
+ const m=modalTitle('','');m.className='modal winner-modal';m.replaceChildren();
+ const confetti=battleNode('div','winner-confetti'),colors=['#c89a43','#e5c96b','#86a17d','#e1a27d','#f6edce'];confetti.setAttribute?.('aria-hidden','true');
+ for(let i=0;i<38;i++){const piece=battleNode('span');piece.style.setProperty('--x',((i*29+7)%100)+'%');piece.style.setProperty('--y',((i*17+13)%98)+'%');piece.style.setProperty('--angle',((i*43)%180-90)+'deg');piece.style.setProperty('--color',colors[i%colors.length]);piece.style.setProperty('--delay',(i%9)*36+'ms');confetti.append(piece)}
+ const heroes=battleNode('div','winner-heroes');m.append(confetti,battleNode('div','winner-trophy','🏆'),battleNode('div','winner-popup-title',shared?'DRAW!':'VICTORY!'),battleNode('div','winner-popup-caption',shared?'ผลเสมอ · ครองชัยชนะร่วมกัน':special?'ชนะด้วย Legendary Mission':'ผู้ชนะการผจญภัย'),heroes);
+ for(const s of winners){
+  const a=s.a,hero=battleNode('div','winner-hero'),name=battleNode('div','winner-hero-name'),chip=battleNode('span','token','P'+a.id);
+  hero.style.setProperty('--pc',colorOf(a.id));chip.style.background=colorOf(a.id);name.append(chip,battleNode('span','',a.name.toUpperCase()));
+  hero.append(battleNode('div','winner-hero-icon',a.icon),name,battleNode('div','winner-hero-score',fmt(s.total)+' VP'));
+  if(s.special)hero.append(battleNode('div','winner-hero-mission','👑 '+a.mission.name+' · Special Victory'));
+  heroes.append(hero);
+ }
+ const next=battleNode('button','primary winner-next','ดูคะแนนทั้งหมด →');m.append(next);next.focus?.();
+ try{await battleWait(0,next)}finally{$('result').inert=false;hideOverlay()}
+}
+function renderReveal(previous=null){
+ const r=$('result'),step=reveal;
+ const heading=step===0?'พร้อมเปิดเผยผล':step<5?'คะแนนจาก '+SCORE_CATS[step-1]:step===5?'เปิดเผย Secret Mission':step===6?'เปิดเผย Legendary Mission':'ประกาศผู้ชนะ';
+ r.replaceChildren();r.innerHTML='<h2>Final Reveal</h2><p class="muted">'+heading+'</p>';
+ if(step>=7){const winners=finalWinners();r.innerHTML+='<div class="winner">👑 '+winners.map(s=>title(s.a)).join(' & ')+' — '+(winners[0].special?'Special Victory':fmt(winners[0].total)+' VP')+'</div>'}
+ const initial=previous===null?step:previous,table=battleNode('div','final-score-table');
+ let pending=[];
+ if(step>=5){const cards=finalMissionCards(step,previous);pending=cards.pending;r.append(cards.section)}
+ table.innerHTML=scoreTableMarkup(pending.length?initial:step);r.append(table);
+ const b=battleNode('button',step<7?'primary final-reveal-next':'final-reveal-next');r.append(b);
+ if(step<7){
+  b.textContent=step<4?'เปิดเผย '+SCORE_CATS[step]:step===4?'เปิดเผย Secret Mission':step===5&&hasLegendaryMission()?'เปิดเผย Legendary Mission':'ประกาศผู้ชนะ';
+  b.onclick=async()=>{
+   if(b.disabled||stage!=='result'||reveal!==step)return;
+   b.disabled=true;reveal=step===5&&!hasLegendaryMission()?7:step+1;
+   if(reveal===7){renderReveal();await presentWinner()}else await renderReveal(step)
+  };
+ }else{b.textContent='เล่นใหม่';b.onclick=()=>location.reload()}
+ if(!pending.length)return;
+ b.disabled=true;
+ return (async()=>{
+  for(let i=0;i<pending.length;i++){await battleWait(i===0?430:320);if(stage!=='result'||reveal!==step)return;let {card,score}=pending[i];resultMissionFace(card,score,true)}
+  table.innerHTML=scoreTableMarkup(step);b.disabled=false;b.focus?.();
+ })();
+}
+
+</script></body></html>
