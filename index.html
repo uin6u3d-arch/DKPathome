@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="th">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#20372e"><title>Heroes & Traitors · V0.4.13</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#20372e"><title>Heroes & Traitors · V0.4.14</title>
 <style>
 :root{--ink:#20362e;--muted:#677568;--paper:#f8f7ee;--line:#d2d5c9;--green:#285a45;--red:#a54942;--gold:#98751c;--surface:#fff;--focus:#29694d;--shadow:0 2px 3px #263b3610}
 *{box-sizing:border-box} [hidden]{display:none!important}
@@ -539,7 +539,16 @@ button{-webkit-tap-highlight-color:#285a4526}
  .inspect-header{padding:10px 12px}
  .inspect-header>div:first-child{min-width:0;overflow-wrap:anywhere}
  .inspect-body{padding:13px}
- .hand{grid-template-columns:minmax(0,1fr)}
+ /* Compact private inventory: two skills side-by-side, mission below. */
+ #private .hand{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 16px;align-items:stretch}
+ #private .hand>.card{min-width:0;padding:10px 9px;overflow-wrap:anywhere}
+ #private .hand>.card:not(.activeCard):not(.counterCard){grid-column:1/-1}
+ #private .hand>.card label{font-size:10px;line-height:1.3;margin-bottom:6px}
+ #private .hand>.card b{font-size:15px;line-height:1.25;margin-bottom:5px}
+ #private .hand>.card .card-desc{font-size:12px;line-height:1.45}
+ #private .hand>.card .inventory-use-skill{min-width:0;min-height:44px;font-size:12px;line-height:1.3;padding:7px 5px;margin-top:8px;white-space:normal;overflow-wrap:anywhere}
+ #private .hand>.card .inventory-use-note{font-size:11px;line-height:1.4;margin-top:5px}
+ #private .hand>.card .card-status{margin-top:6px}
  .equipment,.shop-equipped,.shop-reserves{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
  .item,.shop-gear-card{font-size:12px;min-width:0}
  .inventory-use-skill,.inventory-use-potion{min-height:44px}
@@ -613,7 +622,7 @@ button{-webkit-tap-highlight-color:#285a4526}
 </style></head>
 <body>
 
-<header><h1>HEROES &amp; TRAITORS</h1><span>LOCAL PLAYTEST · V0.4.13</span></header>
+<header><h1>HEROES &amp; TRAITORS</h1><span>LOCAL PLAYTEST · V0.4.14</span></header>
 <main>
 <section id="setup">
   <div class="panel intro"><h2>ออกผจญภัย</h2><p>เล่น 2 คนบนเครื่องเดียว · 12 รอบ · ไม่จำกัดเวลาตัดสินใจ · PvP เปิดใน Round 3</p>
